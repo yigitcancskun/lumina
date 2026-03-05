@@ -31,6 +31,10 @@ npm-debug.log*
 frontend.worktrees/
 _temp_backup/
 
+# Internal project notes
+AGENTS.md
+AGENTS-INFO-FILE/
+
 # TypeScript
 frontend/*.tsbuildinfo
 frontend/next-env.d.ts
