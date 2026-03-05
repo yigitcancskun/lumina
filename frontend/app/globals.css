@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+:root {
+  --background: 240 67% 1%;
+  --foreground: 0 0% 100%;
+  --primary: 73 98% 57%;
+  --primary-foreground: 240 67% 1%;
+  --secondary: 0 0% 100%;
+  --secondary-foreground: 240 67% 1%;
+  --muted: 240 10% 12%;
+  --muted-foreground: 0 0% 82%;
+  --border: 0 0% 100%;
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground) / 0.8);
+  --color-border: hsl(var(--border) / 0.2);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-outfit), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ══════ Onboarding Premium Background ══════ */
+
+@keyframes float-orb-1 {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  25% {
+    transform: translate(60px, -80px) scale(1.1);
+  }
+
+  50% {
+    transform: translate(-40px, -120px) scale(0.95);
+  }
+
+  75% {
+    transform: translate(80px, -40px) scale(1.05);
+  }
+}
+
+@keyframes float-orb-2 {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  25% {
+    transform: translate(-70px, 60px) scale(1.08);
+  }
+
+  50% {
+    transform: translate(50px, 100px) scale(0.92);
+  }
+
+  75% {
+    transform: translate(-30px, -50px) scale(1.04);
+  }
+}
+
+@keyframes float-orb-3 {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  33% {
+    transform: translate(90px, 70px) scale(1.12);
+  }
+
+  66% {
+    transform: translate(-60px, -90px) scale(0.9);
+  }
+}
+
+@keyframes float-orb-4 {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  20% {
+    transform: translate(-50px, -70px) scale(1.06);
+  }
+
+  40% {
+    transform: translate(40px, -30px) scale(0.94);
+  }
+
+  60% {
+    transform: translate(-80px, 50px) scale(1.1);
+  }
+
+  80% {
+    transform: translate(30px, 80px) scale(0.98);
+  }
+}
+
+/* Grain texture overlay */
+.onboarding-grain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.3;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+/* Chip pulse animation */
+@keyframes chip-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(180, 140, 80, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 8px rgba(180, 140, 80, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(180, 140, 80, 0);
+  }
+}
+
+.chip-selected {
+  animation: chip-pulse 0.5s ease-out;
+}
+
+/* Progress bar glow */
+.progress-glow {
+  box-shadow: 0 0 12px rgba(180, 140, 80, 0.5), 0 0 4px rgba(180, 140, 80, 0.3);
+}
+
+/* ══════ Journal / Page-Flip Book ══════ */
+
+.journal-book-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 2000px;
+}
+
+.journal-flipbook {
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.15),
+    0 8px 24px rgba(0, 0, 0, 0.1),
+    0 0 0 1px rgba(26, 22, 20, 0.06);
+  border-radius: 4px;
+}
+
+.journal-page {
+  background: #faf7f2;
+  overflow: hidden;
+}
+
+/* Page texture — subtle paper grain */
+.journal-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.12'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+/* Navigation buttons */
+.journal-nav-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #1a1a1a22;
+  background: transparent;
+  color: #1a1a1a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.2s;
+}
+
+.journal-nav-btn:hover {
+  background: #1a1a1a0a;
+  border-color: rgba(180, 140, 80, 0.3);
+}
+
+/* Journal navbar override */
+.journal-navbar {
+  padding: 28px 56px !important;
+  min-height: 90px !important;
+}
+
+/* MVP badge in journal navbar */
+.journal-mvp-badge {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  padding: 12px 28px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(180, 140, 80, 0.3) !important;
+  color: rgba(180, 140, 80, 0.7) !important;
+}
