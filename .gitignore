@@ -13,11 +13,17 @@ frontend/build/
 frontend/.env
 frontend/.env.local
 frontend/.env.*.local
+backend/.env
+backend/.env.local
+backend/.env.*.local
 
 # Media files
 *.mp4
 *.mov
 *.avi
+
+# Video frames (320 files)
+frontend/public/frames/
 
 # OS
 .DS_Store
@@ -30,3 +36,14 @@ npm-debug.log*
 # TypeScript
 frontend/*.tsbuildinfo
 frontend/next-env.d.ts
+
+# Backend - databases & vector store
+backend/*.db
+backend/chroma_db/
+
+# Python
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.pyc
+backend/.venv/
+backend/venv/

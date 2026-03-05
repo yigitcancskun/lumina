@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useRef, useCallback, useState } from "react";
+import React, { useRef, useCallback, useState, useEffect } from "react";
 import HTMLFlipBook from "react-pageflip";
+import type { JournalData, DiaryEntry } from "../types/journal";
 
-/* ── Mock Data ── */
-const mockOrder = {
+/* ── Demo data (used by /journal demo page) ── */
+export const DEMO_DATA: JournalData = {
   productName: "Mor Menekşe Sendromu",
   productMeaning: "Mor menekşe, Türk kültüründe alçakgönüllülüğü ve sadakati simgeler.",
   artisan: {
@@ -46,7 +47,7 @@ const mockOrder = {
 
 /* ── Styles (discover page palette) ── */
 const headingFont: React.CSSProperties = {
-  fontFamily: "var(--font-playfair), 'Playfair Display', serif",
+  fontFamily: "var(--font-poppins), 'Poppins', sans-serif",
 };
 const bodyFont: React.CSSProperties = {
   fontFamily: "var(--font-inter), 'Inter', system-ui, sans-serif",
@@ -54,7 +55,7 @@ const bodyFont: React.CSSProperties = {
 
 /* ── Page components — all forwardRef for react-pageflip ── */
 
-const CoverPage = React.forwardRef<HTMLDivElement>((_, ref) => (
+const CoverPage = React.forwardRef<HTMLDivElement, { productName: string; artisan: { name: string; location: string } }>((props, ref) => (
   <div
     ref={ref}
     className="journal-page"
@@ -86,28 +87,28 @@ const CoverPage = React.forwardRef<HTMLDivElement>((_, ref) => (
         Zanaatkârın Günlüğü
       </span>
       <h2 style={{ fontSize: "28px", fontWeight: 700, lineHeight: 1.2, marginBottom: "16px", color: "#f0ebe3", ...headingFont }}>
-        {mockOrder.productName}
+        {props.productName}
       </h2>
       <p style={{ fontSize: "13px", color: "rgba(240,235,227,0.5)", marginBottom: "8px", ...bodyFont }}>
         hikayesi
       </p>
       <div style={{ width: "40px", height: "1px", background: "rgba(180,140,80,0.3)", margin: "32px auto" }} />
       <p style={{ fontSize: "14px", fontWeight: 500, color: "rgba(240,235,227,0.7)", marginBottom: "4px", ...bodyFont }}>
-        {mockOrder.artisan.name}
+        {props.artisan.name}
       </p>
       <p style={{ fontSize: "12px", color: "rgba(240,235,227,0.35)", ...bodyFont }}>
-        {mockOrder.artisan.location}
+        {props.artisan.location}
       </p>
     </div>
     <div style={{ position: "absolute", bottom: "24px", right: "24px", opacity: 0.3 }}>
-      <img src="/madeforyou-icon-256x256.png" alt="Made For You" width={32} height={32} style={{ borderRadius: "6px" }} />
+      <img src="/madeforyouyazililogo.png" alt="Made For You" height={28} style={{ objectFit: "contain" }} />
     </div>
   </div>
 ));
 CoverPage.displayName = "CoverPage";
 
-const PhotoPage = React.forwardRef<HTMLDivElement, { entry: typeof mockOrder.diary[0] }>((props, ref) => {
-  const { entry } = props;
+const PhotoPage = React.forwardRef<HTMLDivElement, { entry: DiaryEntry; artisanName: string }>((props, ref) => {
+  const { entry, artisanName } = props;
   return (
     <div ref={ref} className="journal-page" style={{ background: "#faf7f2", padding: 0, position: "relative", overflow: "hidden" }}>
       <div style={{ position: "relative", width: "100%", height: "68%", overflow: "hidden" }}>
@@ -127,7 +128,7 @@ const PhotoPage = React.forwardRef<HTMLDivElement, { entry: typeof mockOrder.dia
           &ldquo;{entry.note}&rdquo;
         </p>
         <p style={{ fontSize: "11px", color: "rgba(26,22,20,0.3)", marginTop: "8px", ...bodyFont }}>
-          — {mockOrder.artisan.name}
+          — {artisanName}
         </p>
       </div>
     </div>
@@ -135,15 +136,15 @@ const PhotoPage = React.forwardRef<HTMLDivElement, { entry: typeof mockOrder.dia
 });
 PhotoPage.displayName = "PhotoPage";
 
-const StoryPage = React.forwardRef<HTMLDivElement, { entry: typeof mockOrder.diary[0]; index: number }>((props, ref) => {
-  const { entry, index } = props;
+const StoryPage = React.forwardRef<HTMLDivElement, { entry: DiaryEntry; index: number; totalEntries: number; productName: string; productMeaning: string }>((props, ref) => {
+  const { entry, index, totalEntries, productName, productMeaning } = props;
   return (
     <div ref={ref} className="journal-page" style={{
       background: "#faf7f2", display: "flex", flexDirection: "column",
       justifyContent: "center", padding: "48px 36px", position: "relative",
     }}>
       <span style={{ position: "absolute", top: "20px", right: "24px", fontSize: "11px", color: "rgba(26,22,20,0.2)", ...bodyFont }}>
-        {index + 1} / {mockOrder.diary.length}
+        {index + 1} / {totalEntries}
       </span>
       <div style={{ width: "32px", height: "2px", background: "rgba(180,140,80,0.35)", marginBottom: "24px" }} />
       <p style={{ fontSize: "15px", lineHeight: 1.85, color: "#1a1614", fontWeight: 400, marginBottom: "32px", ...bodyFont }}>
@@ -151,7 +152,7 @@ const StoryPage = React.forwardRef<HTMLDivElement, { entry: typeof mockOrder.dia
       </p>
       <div style={{ borderTop: "1px solid rgba(26,22,20,0.08)", paddingTop: "20px", marginTop: "auto" }}>
         <p style={{ fontSize: "12px", color: "rgba(26,22,20,0.4)", fontStyle: "italic", ...bodyFont }}>
-          {mockOrder.productName} · {mockOrder.productMeaning}
+          {productName}{productMeaning ? ` · ${productMeaning}` : ""}
         </p>
       </div>
     </div>
@@ -159,7 +160,7 @@ const StoryPage = React.forwardRef<HTMLDivElement, { entry: typeof mockOrder.dia
 });
 StoryPage.displayName = "StoryPage";
 
-const FinalPage = React.forwardRef<HTMLDivElement>((_, ref) => (
+const FinalPage = React.forwardRef<HTMLDivElement, { productName: string; estimatedDelivery: string; artisan: { name: string; location: string } }>((props, ref) => (
   <div ref={ref} className="journal-page" style={{
     background: "linear-gradient(160deg, #1a1614 0%, #2a2420 50%, #1a1614 100%)",
     display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
@@ -170,29 +171,39 @@ const FinalPage = React.forwardRef<HTMLDivElement>((_, ref) => (
       Yolculuk Başladı
     </span>
     <h3 style={{ fontSize: "22px", fontWeight: 700, lineHeight: 1.3, marginBottom: "12px", ...headingFont }}>
-      {mockOrder.productName}<br />sana doğru yola çıktı.
+      {props.productName}<br />sana doğru yola çıktı.
     </h3>
-    <p style={{ fontSize: "14px", color: "rgba(240,235,227,0.5)", marginBottom: "32px", ...bodyFont }}>
-      Tahmini teslim: {mockOrder.estimatedDelivery}
-    </p>
+    {props.estimatedDelivery && (
+      <p style={{ fontSize: "14px", color: "rgba(240,235,227,0.5)", marginBottom: "32px", ...bodyFont }}>
+        Tahmini teslim: {props.estimatedDelivery}
+      </p>
+    )}
     <div style={{ width: "40px", height: "1px", background: "rgba(180,140,80,0.3)", margin: "0 auto 32px" }} />
     <p style={{ fontSize: "18px", fontStyle: "italic", color: "rgba(240,235,227,0.7)", ...headingFont }}>
-      {mockOrder.artisan.name}
+      {props.artisan.name}
     </p>
     <p style={{ fontSize: "12px", color: "rgba(240,235,227,0.3)", marginTop: "4px", ...bodyFont }}>
-      {mockOrder.artisan.location}
+      {props.artisan.location}
     </p>
     <div style={{ position: "absolute", bottom: "24px", right: "24px", opacity: 0.3 }}>
-      <img src="/madeforyou-icon-256x256.png" alt="Made For You" width={32} height={32} style={{ borderRadius: "6px" }} />
+      <img src="/madeforyouyazililogo.png" alt="Made For You" height={28} style={{ objectFit: "contain" }} />
     </div>
   </div>
 ));
 FinalPage.displayName = "FinalPage";
 
 /* ── Main Component ── */
-export default function JournalBook() {
+export default function JournalBook({ data }: { data: JournalData }) {
   const bookRef = useRef<any>(null);
   const [, setCurrentPage] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   const onFlip = useCallback((e: any) => {
     setCurrentPage(e.data);
@@ -201,7 +212,6 @@ export default function JournalBook() {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "32px" }}>
       <div className="journal-book-wrapper">
-        {/* @ts-expect-error - react-pageflip types */}
         <HTMLFlipBook
           ref={bookRef}
           width={420}
@@ -212,14 +222,14 @@ export default function JournalBook() {
           minHeight={400}
           maxHeight={700}
           showCover={true}
-          mobileScrollSupport={false}
+          mobileScrollSupport={isMobile}
           onFlip={onFlip}
           className="journal-flipbook"
           style={{}}
           startPage={0}
           drawShadow={true}
           flippingTime={800}
-          usePortrait={false}
+          usePortrait={isMobile}
           startZIndex={0}
           autoSize={true}
           maxShadowOpacity={0.5}
@@ -229,16 +239,12 @@ export default function JournalBook() {
           showPageCorners={true}
           disableFlipByClick={false}
         >
-          <CoverPage />
-          <PhotoPage entry={mockOrder.diary[0]} />
-          <StoryPage entry={mockOrder.diary[0]} index={0} />
-          <PhotoPage entry={mockOrder.diary[1]} />
-          <StoryPage entry={mockOrder.diary[1]} index={1} />
-          <PhotoPage entry={mockOrder.diary[2]} />
-          <StoryPage entry={mockOrder.diary[2]} index={2} />
-          <PhotoPage entry={mockOrder.diary[3]} />
-          <StoryPage entry={mockOrder.diary[3]} index={3} />
-          <FinalPage />
+          <CoverPage productName={data.productName} artisan={data.artisan} />
+          {data.diary.flatMap((entry, i) => [
+            <PhotoPage key={`photo-${entry.day}`} entry={entry} artisanName={data.artisan.name} />,
+            <StoryPage key={`story-${entry.day}`} entry={entry} index={i} totalEntries={data.diary.length} productName={data.productName} productMeaning={data.productMeaning} />,
+          ])}
+          <FinalPage productName={data.productName} estimatedDelivery={data.estimatedDelivery} artisan={data.artisan} />
         </HTMLFlipBook>
       </div>
 

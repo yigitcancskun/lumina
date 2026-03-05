@@ -45,7 +45,3 @@ next-env.d.ts
 *.mp4
 *.webm
 *.mov
-*.webp
-*.jpg
-*.jpeg
-*.png

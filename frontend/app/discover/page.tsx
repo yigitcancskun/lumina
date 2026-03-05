@@ -10,8 +10,6 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Minus, Plus, Move } from "lucide-react";
 
-const body: React.CSSProperties = { fontFamily: "var(--font-inter), 'Inter', system-ui, sans-serif" };
-
 /* ------------------------------------------------------------------ */
 /*  Product Data                                                       */
 /* ------------------------------------------------------------------ */
@@ -116,7 +114,6 @@ export default function DiscoverPage() {
     [scale],
   );
 
-  // Attach wheel with { passive: false } to allow preventDefault
   const containerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = containerRef.current;
@@ -139,15 +136,19 @@ export default function DiscoverPage() {
 
   /* ── Product Click ── */
   const handleProductClick = (id: string) => {
-    if (hasMoved.current) return; // ignore drag-end clicks
+    if (hasMoved.current) return;
     router.push("/discover/product");
   };
+
+  const font: React.CSSProperties = { fontFamily: "var(--font-inter), 'Inter', system-ui, sans-serif" };
 
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 overflow-hidden select-none"
-      style={{ backgroundColor: "#f0ebe3", cursor: isDragging.current ? "grabbing" : "grab" }}
+      style={{
+        position: "fixed", inset: 0, overflow: "hidden", userSelect: "none",
+        backgroundColor: "#f0ebe3", cursor: isDragging.current ? "grabbing" : "grab",
+      }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -161,8 +162,12 @@ export default function DiscoverPage() {
           scale,
           width: CANVAS_SIZE,
           height: CANVAS_SIZE,
+          position: "absolute",
+          top: 0,
+          left: 0,
+          transformOrigin: "center",
+          willChange: "transform",
         }}
-        className="absolute top-0 left-0 origin-center will-change-transform"
       >
         {products.map((p) => {
           const isHovered = hoveredId === p.id;
@@ -173,8 +178,9 @@ export default function DiscoverPage() {
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
-              className="absolute cursor-pointer"
               style={{
+                position: "absolute",
+                cursor: "pointer",
                 left: `${p.x}%`,
                 top: `${p.y}%`,
                 width: p.size,
@@ -187,7 +193,7 @@ export default function DiscoverPage() {
             >
               {/* Product Image with contour glow */}
               <motion.div
-                className="relative w-full h-full"
+                style={{ position: "relative", width: "100%", height: "100%" }}
                 animate={{
                   scale: isHovered ? 1.08 : 1,
                   filter: isHovered
@@ -200,21 +206,31 @@ export default function DiscoverPage() {
                   src={p.image}
                   alt={p.name}
                   fill
-                  className="object-contain pointer-events-none"
+                  style={{ objectFit: "contain", pointerEvents: "none" }}
                   priority
                 />
               </motion.div>
 
               {/* Name Label */}
               <motion.div
-                className="absolute -bottom-14 left-1/2 -translate-x-1/2 whitespace-nowrap"
+                style={{
+                  position: "absolute",
+                  bottom: -56,
+                  left: "50%",
+                  transform: "translateX(-50%)",
+                  whiteSpace: "nowrap",
+                }}
                 animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 8 }}
                 transition={{ duration: 0.3 }}
               >
-                <span
-                  className="flex items-center justify-center text-base font-medium tracking-wide rounded-full"
-                  style={{ width: 240, height: 44, color: "#1a1a1a", backgroundColor: "rgba(255,255,255,0.85)", backdropFilter: "blur(8px)", fontFamily: "var(--font-inter), 'Inter', system-ui, sans-serif" }}
-                >
+                <span style={{
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  width: 240, height: 44,
+                  fontSize: "16px", fontWeight: 500, letterSpacing: "0.02em",
+                  borderRadius: "9999px",
+                  color: "#1a1a1a", backgroundColor: "rgba(255,255,255,0.85)",
+                  backdropFilter: "blur(8px)", ...font,
+                }}>
                   {p.name}
                 </span>
               </motion.div>
@@ -227,12 +243,15 @@ export default function DiscoverPage() {
 
       {/* Top-center: Logo + Hover Navbar */}
       <div
-        className="fixed top-6 left-0 right-0 flex justify-center z-50"
+        style={{
+          position: "fixed", top: 24, left: 0, right: 0,
+          display: "flex", justifyContent: "center", zIndex: 50,
+        }}
         onMouseEnter={() => setNavHovered(true)}
         onMouseLeave={() => setNavHovered(false)}
       >
         <div style={{
-          display: "flex", alignItems: "center", gap: "0px",
+          display: "flex", alignItems: "center", gap: 0,
           background: navHovered ? "rgba(255,255,255,0.85)" : "transparent",
           backdropFilter: navHovered ? "blur(12px)" : "none",
           borderRadius: "9999px",
@@ -240,13 +259,12 @@ export default function DiscoverPage() {
           transition: "all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
           boxShadow: navHovered ? "0 4px 24px rgba(0,0,0,0.08)" : "none",
         }}>
-          {/* Left nav item */}
           <a
             href="#"
             style={{
-              fontFamily: "var(--font-inter), 'Inter', sans-serif",
+              ...font,
               fontSize: "13px", fontWeight: 500, letterSpacing: "0.02em",
-              color: "#1a1a1a", textDecoration: "none",
+              color: "#1a1a1a",
               padding: "6px 16px", borderRadius: "9999px",
               opacity: navHovered ? 1 : 0,
               transform: navHovered ? "translateX(0)" : "translateX(12px)",
@@ -260,18 +278,16 @@ export default function DiscoverPage() {
             Biz Kimiz?
           </a>
 
-          {/* Logo */}
           <a href="/" style={{ flexShrink: 0, display: "flex" }}>
-            <img src="/madeforyou-icon-1024x1024.png" alt="Made For You" width={44} height={44} style={{ objectFit: "contain", borderRadius: "10px" }} />
+            <img src="/madeforyouyazililogo.png" alt="Made For You" height={36} style={{ objectFit: "contain" }} />
           </a>
 
-          {/* Right nav item */}
           <a
             href="#"
             style={{
-              fontFamily: "var(--font-inter), 'Inter', sans-serif",
+              ...font,
               fontSize: "13px", fontWeight: 500, letterSpacing: "0.02em",
-              color: "#1a1a1a", textDecoration: "none",
+              color: "#1a1a1a",
               padding: "6px 16px", borderRadius: "9999px",
               opacity: navHovered ? 1 : 0,
               transform: navHovered ? "translateX(0)" : "translateX(-12px)",
@@ -288,10 +304,23 @@ export default function DiscoverPage() {
       </div>
 
       {/* Bottom-center: Menu & Filter */}
-      <div className="fixed bottom-7 left-1/2 -translate-x-1/2 z-50 flex items-center rounded-xl" style={{ backgroundColor: "#1a1a1a", width: 180, height: 40 }}>
+      <div style={{
+        position: "fixed", bottom: 28, left: "50%", transform: "translateX(-50%)",
+        zIndex: 50, display: "flex", alignItems: "center",
+        borderRadius: 12, backgroundColor: "#1a1a1a",
+        width: 180, height: 40,
+      }}>
         <button
-          className="flex items-center justify-center gap-3 flex-1 h-full rounded-lg text-[13px] font-medium tracking-wide whitespace-nowrap transition-colors hover:bg-white/10"
-          style={{ color: "#f0ebe3" }}
+          style={{
+            display: "flex", alignItems: "center", justifyContent: "center", gap: 12,
+            flex: 1, height: "100%", borderRadius: 8,
+            fontSize: "13px", fontWeight: 500, letterSpacing: "0.02em",
+            whiteSpace: "nowrap", color: "#f0ebe3",
+            background: "transparent", border: "none", cursor: "pointer",
+            transition: "background 0.2s", ...font,
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.1)")}
+          onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
         >
           <svg width="15" height="11" viewBox="0 0 15 11" fill="none">
             <line x1="0" y1="0.75" x2="15" y2="0.75" stroke="currentColor" strokeWidth="1.5" />
@@ -300,10 +329,18 @@ export default function DiscoverPage() {
           </svg>
           menü
         </button>
-        <div className="w-px h-5" style={{ backgroundColor: "rgba(255,255,255,0.15)" }} />
+        <div style={{ width: 1, height: 20, backgroundColor: "rgba(255,255,255,0.15)" }} />
         <button
-          className="flex items-center justify-center gap-3 flex-1 h-full rounded-lg text-[13px] font-medium tracking-wide whitespace-nowrap transition-colors hover:bg-white/10"
-          style={{ color: "#f0ebe3" }}
+          style={{
+            display: "flex", alignItems: "center", justifyContent: "center", gap: 12,
+            flex: 1, height: "100%", borderRadius: 8,
+            fontSize: "13px", fontWeight: 500, letterSpacing: "0.02em",
+            whiteSpace: "nowrap", color: "#f0ebe3",
+            background: "transparent", border: "none", cursor: "pointer",
+            transition: "background 0.2s", ...font,
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.1)")}
+          onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
         >
           <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
             <line x1="6.5" y1="0" x2="6.5" y2="13" stroke="currentColor" strokeWidth="1.5" />
@@ -315,23 +352,40 @@ export default function DiscoverPage() {
       </div>
 
       {/* Bottom-right: Drag to explore + Zoom */}
-      <div className="fixed bottom-7 right-8 z-50 flex items-center gap-5">
-        <div className="flex items-center gap-2 text-[13px]" style={{ color: "rgba(0,0,0,0.35)" }}>
+      <div style={{
+        position: "fixed", bottom: 28, right: 32, zIndex: 50,
+        display: "flex", alignItems: "center", gap: 20,
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "13px", color: "rgba(0,0,0,0.35)", ...font }}>
           <Move size={13} strokeWidth={1.5} />
-          <span className="font-medium tracking-wide">Keşfetmek için kaydır</span>
+          <span style={{ fontWeight: 500, letterSpacing: "0.02em" }}>Keşfetmek için kaydır</span>
         </div>
-        <div className="flex items-center gap-0.5">
+        <div style={{ display: "flex", alignItems: "center", gap: 2 }}>
           <button
             onClick={zoomOut}
-            className="w-9 h-9 flex items-center justify-center rounded-lg border transition-all duration-200 hover:bg-black/5 active:scale-95"
-            style={{ borderColor: "rgba(0,0,0,0.12)", color: "#1a1a1a" }}
+            style={{
+              width: 36, height: 36,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              borderRadius: 8, border: "1px solid rgba(0,0,0,0.12)",
+              background: "transparent", color: "#1a1a1a",
+              cursor: "pointer", transition: "all 0.2s",
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(0,0,0,0.05)")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
           >
             <Minus size={14} strokeWidth={1.5} />
           </button>
           <button
             onClick={zoomIn}
-            className="w-9 h-9 flex items-center justify-center rounded-lg border transition-all duration-200 hover:bg-black/5 active:scale-95"
-            style={{ borderColor: "rgba(0,0,0,0.12)", color: "#1a1a1a" }}
+            style={{
+              width: 36, height: 36,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              borderRadius: 8, border: "1px solid rgba(0,0,0,0.12)",
+              background: "transparent", color: "#1a1a1a",
+              cursor: "pointer", transition: "all 0.2s",
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(0,0,0,0.05)")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
           >
             <Plus size={14} strokeWidth={1.5} />
           </button>

@@ -1,41 +1,24 @@
-@import "tailwindcss";
+/* ══════ Global Reset & Base ══════ */
 
-:root {
-  --background: 240 67% 1%;
-  --foreground: 0 0% 100%;
-  --primary: 73 98% 57%;
-  --primary-foreground: 240 67% 1%;
-  --secondary: 0 0% 100%;
-  --secondary-foreground: 240 67% 1%;
-  --muted: 240 10% 12%;
-  --muted-foreground: 0 0% 82%;
-  --border: 0 0% 100%;
-}
-
-@theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground) / 0.8);
-  --color-border: hsl(var(--border) / 0.2);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-geist-mono);
-}
-
-* {
+*, *::before, *::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+:root {
+  --bg: #000;
+  --fg: #fff;
+  --accent: rgba(180, 140, 80, 1);
+  --accent-light: rgba(180, 140, 80, 0.3);
+  --cream: #f0ebe3;
+  --paper: #faf7f2;
+}
+
 body {
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
-  font-family: var(--font-outfit), system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-poppins), 'Poppins', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -44,89 +27,124 @@ html {
   scroll-behavior: smooth;
 }
 
-/* ══════ Onboarding Premium Background ══════ */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ══════ Landing Page — Hero Effects ══════ */
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #fff 0%, #b48c50 50%, #fff 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 6s ease infinite;
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Floating glow orbs */
+@keyframes hero-orb-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(80px, -60px) scale(1.15); }
+  50% { transform: translate(-40px, -100px) scale(0.9); }
+  75% { transform: translate(60px, 40px) scale(1.1); }
+}
+
+@keyframes hero-orb-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-100px, 70px) scale(1.2); }
+  66% { transform: translate(70px, -80px) scale(0.85); }
+}
+
+@keyframes hero-orb-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  20% { transform: translate(50px, 90px) scale(1.1); }
+  40% { transform: translate(-80px, 30px) scale(0.95); }
+  60% { transform: translate(-30px, -70px) scale(1.15); }
+  80% { transform: translate(90px, -20px) scale(0.9); }
+}
+
+/* Button glow pulse */
+@keyframes btn-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(180, 140, 80, 0.0), 0 0 60px rgba(180, 140, 80, 0.0); }
+  50% { box-shadow: 0 0 20px rgba(180, 140, 80, 0.3), 0 0 60px rgba(180, 140, 80, 0.1); }
+}
+
+.btn-glow {
+  animation: btn-glow 3s ease-in-out infinite;
+}
+
+/* Dot grid pattern */
+.dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Floating product card */
+@keyframes float-card-1 {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-16px) rotate(1.5deg); }
+}
+
+@keyframes float-card-2 {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(-2deg); }
+}
+
+@keyframes float-card-3 {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(1deg); }
+}
+
+/* ══════ Landing Page Marquee ══════ */
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 20s linear infinite;
+}
+
+/* ══════ Onboarding Animations ══════ */
 
 @keyframes float-orb-1 {
-
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  25% {
-    transform: translate(60px, -80px) scale(1.1);
-  }
-
-  50% {
-    transform: translate(-40px, -120px) scale(0.95);
-  }
-
-  75% {
-    transform: translate(80px, -40px) scale(1.05);
-  }
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(60px, -80px) scale(1.1); }
+  50% { transform: translate(-40px, -120px) scale(0.95); }
+  75% { transform: translate(80px, -40px) scale(1.05); }
 }
 
 @keyframes float-orb-2 {
-
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  25% {
-    transform: translate(-70px, 60px) scale(1.08);
-  }
-
-  50% {
-    transform: translate(50px, 100px) scale(0.92);
-  }
-
-  75% {
-    transform: translate(-30px, -50px) scale(1.04);
-  }
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(-70px, 60px) scale(1.08); }
+  50% { transform: translate(50px, 100px) scale(0.92); }
+  75% { transform: translate(-30px, -50px) scale(1.04); }
 }
 
 @keyframes float-orb-3 {
-
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  33% {
-    transform: translate(90px, 70px) scale(1.12);
-  }
-
-  66% {
-    transform: translate(-60px, -90px) scale(0.9);
-  }
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(90px, 70px) scale(1.12); }
+  66% { transform: translate(-60px, -90px) scale(0.9); }
 }
 
 @keyframes float-orb-4 {
-
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  20% {
-    transform: translate(-50px, -70px) scale(1.06);
-  }
-
-  40% {
-    transform: translate(40px, -30px) scale(0.94);
-  }
-
-  60% {
-    transform: translate(-80px, 50px) scale(1.1);
-  }
-
-  80% {
-    transform: translate(30px, 80px) scale(0.98);
-  }
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  20% { transform: translate(-50px, -70px) scale(1.06); }
+  40% { transform: translate(40px, -30px) scale(0.94); }
+  60% { transform: translate(-80px, 50px) scale(1.1); }
+  80% { transform: translate(30px, 80px) scale(0.98); }
 }
 
-/* Grain texture overlay */
 .onboarding-grain::before {
   content: '';
   position: fixed;
@@ -139,26 +157,16 @@ html {
   background-size: 256px 256px;
 }
 
-/* Chip pulse animation */
 @keyframes chip-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(180, 140, 80, 0.4);
-  }
-
-  70% {
-    box-shadow: 0 0 0 8px rgba(180, 140, 80, 0);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 rgba(180, 140, 80, 0);
-  }
+  0% { box-shadow: 0 0 0 0 rgba(180, 140, 80, 0.4); }
+  70% { box-shadow: 0 0 0 8px rgba(180, 140, 80, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(180, 140, 80, 0); }
 }
 
 .chip-selected {
   animation: chip-pulse 0.5s ease-out;
 }
 
-/* Progress bar glow */
 .progress-glow {
   box-shadow: 0 0 12px rgba(180, 140, 80, 0.5), 0 0 4px rgba(180, 140, 80, 0.3);
 }
@@ -185,7 +193,6 @@ html {
   overflow: hidden;
 }
 
-/* Page texture — subtle paper grain */
 .journal-page::after {
   content: '';
   position: absolute;
@@ -197,7 +204,6 @@ html {
   background-size: 256px 256px;
 }
 
-/* Navigation buttons */
 .journal-nav-btn {
   width: 44px;
   height: 44px;
@@ -218,20 +224,37 @@ html {
   border-color: rgba(180, 140, 80, 0.3);
 }
 
-/* Journal navbar override */
 .journal-navbar {
-  padding: 28px 56px !important;
-  min-height: 90px !important;
+  padding: 28px 56px;
+  min-height: 90px;
 }
 
-/* MVP badge in journal navbar */
 .journal-mvp-badge {
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.2em !important;
-  text-transform: uppercase !important;
-  padding: 12px 28px !important;
-  border-radius: 9999px !important;
-  border: 1px solid rgba(180, 140, 80, 0.3) !important;
-  color: rgba(180, 140, 80, 0.7) !important;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 12px 28px;
+  border-radius: 9999px;
+  border: 1px solid rgba(180, 140, 80, 0.3);
+  color: rgba(180, 140, 80, 0.7);
+}
+
+@media (max-width: 768px) {
+  .journal-navbar {
+    padding: 16px 20px;
+    min-height: 60px;
+  }
+
+  .journal-mvp-badge {
+    font-size: 11px;
+    padding: 8px 16px;
+    letter-spacing: 0.15em;
+  }
+
+  .journal-nav-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 16px;
+  }
 }

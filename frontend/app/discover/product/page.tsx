@@ -48,7 +48,7 @@ const fadeUp = {
   }),
 };
 
-const heading: React.CSSProperties = { fontFamily: "var(--font-playfair), 'Playfair Display', serif" };
+const heading: React.CSSProperties = { fontFamily: "var(--font-poppins), 'Poppins', sans-serif" };
 const body: React.CSSProperties = { fontFamily: "var(--font-inter), 'Inter', system-ui, sans-serif" };
 
 export default function ProductPage() {
@@ -67,7 +67,7 @@ export default function ProductPage() {
           <span style={{ fontSize: "14px", fontWeight: 500, ...body }}>Galeriye Dön</span>
         </a>
         <a href="/" style={{ position: "absolute", left: "50%", transform: "translateX(-50%)" }}>
-          <img src="/madeforyou-icon-1024x1024.png" alt="Made For You" width={44} height={44} style={{ objectFit: "contain", borderRadius: "10px" }} />
+          <img src="/madeforyouyazililogo.png" alt="Made For You" height={36} style={{ objectFit: "contain" }} />
         </a>
         <a href="/onboarding" style={{
           fontSize: "14px", fontWeight: 600, padding: "8px 20px",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Outfit, Inter, Playfair_Display } from "next/font/google";
+import { Outfit, Inter, Poppins, Rajdhani } from "next/font/google";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -14,16 +14,26 @@ const inter = Inter({
   weight: ["300", "400", "500", "600", "700"],
 });
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
+});
+
+const rajdhani = Rajdhani({
+  variable: "--font-rajdhani",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
   title: "Made For You — Handcrafted by Turkish Artisans",
   description:
     "Connecting talented women artisans from Turkey with the world. Every piece tells a story, made just for you.",
+  icons: {
+    icon: "/madeforyouyazililogo.png",
+    apple: "/madeforyouyazililogo.png",
+  },
 };
 
 export default function RootLayout({
@@ -32,9 +42,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body
-        className={`${outfit.variable} ${inter.variable} ${playfair.variable} antialiased bg-background text-foreground`}
+        className={`${outfit.variable} ${inter.variable} ${poppins.variable} ${rajdhani.variable}`}
       >
         {children}
       </body>

@@ -36,7 +36,7 @@ const itemVariants = {
     visible: {
         opacity: 1,
         y: 0,
-        transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] },
+        transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] as const },
     },
 };
 
@@ -81,7 +81,7 @@ function FloatingOrbs() {
 }
 
 // ── Fonts ──
-const heading = { fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif" };
+const heading = { fontFamily: "var(--font-poppins), 'Poppins', sans-serif" };
 const body = { fontFamily: "var(--font-inter), 'Inter', system-ui, sans-serif" };
 
 export default function OnboardingPage() {
@@ -89,6 +89,7 @@ export default function OnboardingPage() {
     const [role, setRole] = useState<Role>(null);
     const [step, setStep] = useState(0);
     const [submitted, setSubmitted] = useState(false);
+    const [submitError, setSubmitError] = useState("");
 
     // ── Üretici form state ──
     const [form, setForm] = useState({
@@ -148,7 +149,59 @@ export default function OnboardingPage() {
     const next = () => setStep((s) => Math.min(s + 1, totalSteps - 1));
     const prev = () => setStep((s) => Math.max(s - 1, 0));
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
+        try {
+            const endpoint = role === "uretici"
+                ? "http://localhost:8000/onboarding/producer"
+                : "http://localhost:8000/onboarding/consumer";
+
+            const body = role === "uretici"
+                ? {
+                    name: form.name,
+                    email: form.email,
+                    phone: form.phone,
+                    city: form.city,
+                    expertise: form.expertise,
+                    experience: form.experience,
+                    learned_from: form.learnedFrom,
+                    learned_other: form.learnedOther,
+                    q_ilk_goster: form.q_ilk_goster,
+                    q_satmak_zor: form.q_satmak_zor,
+                    q_hazir_anla: form.q_hazir_anla,
+                    q_yillarca_sakla: form.q_yillarca_sakla,
+                    q_kimin_icin: form.q_kimin_icin,
+                    q_baslatan_an: form.q_baslatan_an,
+                    q_uretmeyen_gun: form.q_uretmeyen_gun,
+                    q_eller_bilir: form.q_eller_bilir,
+                    bio: form.bio,
+                }
+                : {
+                    interests: consumerForm.interests,
+                    gift_priority: consumerForm.giftPriority,
+                    what_influences: consumerForm.whatInfluences,
+                    style_pref: consumerForm.stylePref,
+                    buy_for: consumerForm.buyFor,
+                };
+
+            const res = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                const msg = err.detail || `Hata: ${res.status}`;
+                if (res.status === 409) {
+                    setSubmitError("Bu isimle zaten bir kayıt var. Lütfen farklı bir isim dene.");
+                } else {
+                    setSubmitError(msg);
+                }
+                return;
+            }
+        } catch (err) {
+            console.error("Onboarding submit error:", err);
+        }
+
         setSubmitted(true);
         setTimeout(() => router.push("/discover"), 3000);
     };
@@ -379,7 +432,7 @@ export default function OnboardingPage() {
                         margin: "0 auto 28px",
                         boxShadow: "0 12px 40px rgba(180,140,80,0.15)",
                     }}>
-                        <img src="/madeforyou-icon-1024x1024.png" alt="Made For You" width={44} height={44} style={{ objectFit: "contain", borderRadius: "10px" }} />
+                        <img src="/madeforyouyazililogo.png" alt="Made For You" height={44} style={{ objectFit: "contain" }} />
                     </div>
                     <h1 style={{ fontSize: "42px", fontWeight: 700, marginBottom: "16px", letterSpacing: "-0.02em", ...heading }}>
                         Hoş geldin.
@@ -399,7 +452,7 @@ export default function OnboardingPage() {
             {/* Logo */}
             <div style={{ position: "fixed", top: "32px", left: 0, right: 0, display: "flex", justifyContent: "center", zIndex: 50, pointerEvents: "none" }}>
                 <a href="/" style={{ pointerEvents: "auto" }}>
-                    <img src="/madeforyou-icon-1024x1024.png" alt="Made For You" width={44} height={44} style={{ objectFit: "contain", borderRadius: "10px" }} />
+                    <img src="/madeforyouyazililogo.png" alt="Made For You" height={36} style={{ objectFit: "contain" }} />
                 </a>
             </div>
 
@@ -861,6 +914,11 @@ export default function OnboardingPage() {
                                     >
                                         Başvurumu Gönder
                                     </motion.button>
+                                    {submitError && (
+                                        <p style={{ color: "#c0392b", fontSize: "14px", marginTop: "12px", textAlign: "center", ...body }}>
+                                            {submitError}
+                                        </p>
+                                    )}
                                 </motion.div>
                             </motion.div>
                         )}
@@ -1081,6 +1139,11 @@ export default function OnboardingPage() {
                                     >
                                         Keşfetmeye Başla
                                     </motion.button>
+                                    {submitError && (
+                                        <p style={{ color: "#c0392b", fontSize: "14px", marginTop: "12px", textAlign: "center", ...body }}>
+                                            {submitError}
+                                        </p>
+                                    )}
                                 </motion.div>
                             </motion.div>
                         )}
