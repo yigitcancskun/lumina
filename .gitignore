@@ -14,6 +14,11 @@ frontend/.env
 frontend/.env.local
 frontend/.env.*.local
 
+# Media files
+*.mp4
+*.mov
+*.avi
+
 # OS
 .DS_Store
 Thumbs.db
