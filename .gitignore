@@ -22,9 +22,6 @@ backend/.env.*.local
 *.mov
 *.avi
 
-# Video frames (320 files)
-frontend/public/frames/
-
 # OS
 .DS_Store
 Thumbs.db
