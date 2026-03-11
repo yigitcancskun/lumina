@@ -5,8 +5,8 @@ Each artisan has a unique voice/tone that the RAG chain uses for style-consisten
 
 ARTISAN_PROFILES = [
     {
-        "artisan_id": "elif_korkmaz",
-        "name": "Elif Korkmaz",
+        "artisan_id": "demo",
+        "name": "Demo Üretici",
         "location": "İstanbul",
         "craft_type": "Takı & Kolye",
         "voice_description": (

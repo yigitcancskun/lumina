@@ -54,7 +54,7 @@ from rag_engine import (  # noqa: E402
 
 class StoryRequest(BaseModel):
     note: str
-    artisan_id: str = "elif_korkmaz"
+    artisan_id: str = "demo"
     product_name: str = ""
     day: int | None = None
     challenge: str = ""
@@ -102,6 +102,23 @@ async def lifespan(app: FastAPI):
     print("[startup] SQLite database initialized")
     count = await seed_database()
     print(f"[startup] ChromaDB seeded with {count} documents")
+    # Ensure demo producer exists in SQLite
+    session = get_session()
+    try:
+        demo = session.query(Producer).filter_by(id="demo").first()
+        if not demo:
+            session.add(Producer(
+                id="demo",
+                name="Demo Üretici",
+                email="demo@lumina.app",
+                phone="",
+                city="İstanbul",
+                bio="Demo üretici profili.",
+            ))
+            session.commit()
+            print("[startup] Demo producer created in SQLite")
+    finally:
+        session.close()
     yield
 
 
@@ -193,7 +210,7 @@ async def demo_chat(request: Request, req: DemoChatRequest):
     from whatsapp_state import handle_message_for_producer  # noqa: E402
 
     replies = await handle_message_for_producer(
-        producer_id="elif_korkmaz",
+        producer_id="demo",
         session_phone=_DEMO_PHONE,
         body_text=req.message,
     )
@@ -234,7 +251,7 @@ async def demo_chat_photo(
     if not matched:
         raise HTTPException(status_code=415, detail="File content does not match an allowed image format.")
 
-    upload_dir = os.path.join("uploads", "elif_korkmaz")
+    upload_dir = os.path.join("uploads", "demo")
     os.makedirs(upload_dir, exist_ok=True)
     filename = f"demo_{int(time.time())}.{ext}"
     file_path = os.path.join(upload_dir, filename)
@@ -243,7 +260,7 @@ async def demo_chat_photo(
         f.write(contents)
 
     replies = await handle_message_for_producer_with_media(
-        producer_id="elif_korkmaz",
+        producer_id="demo",
         session_phone=_DEMO_PHONE,
         body_text=text or "",
         local_photo_path=file_path,
@@ -258,7 +275,7 @@ async def demo_email_preview(request: Request):
     """Build a live email preview payload from the producer's real demo journal."""
     session = get_session()
     try:
-        producer = session.query(Producer).filter_by(id="elif_korkmaz").first()
+        producer = session.query(Producer).filter_by(id="demo").first()
         if not producer:
             raise HTTPException(status_code=404, detail="Demo üretici bulunamadı")
 

@@ -120,7 +120,7 @@ async def _retrieve_context(note: str, artisan_id: str, top_k: int = 3) -> str:
 
 async def generate_story(
     note: str,
-    artisan_id: str = "elif_korkmaz",
+    artisan_id: str = "demo",
     product_name: str = "",
     temperature: float | None = None,
     variation_hint: str = "",
