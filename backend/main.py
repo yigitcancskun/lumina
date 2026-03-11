@@ -197,6 +197,15 @@ class DemoChatRequest(BaseModel):
 @app.get("/demo/chat/start")
 async def demo_chat_start(name: str = ""):
     """Return the initial bot greeting for the demo simulator."""
+    if name:
+        session = get_session()
+        try:
+            producer = session.query(Producer).filter_by(id="demo").first()
+            if producer:
+                producer.name = name
+                session.commit()
+        finally:
+            session.close()
     return {"reply": _demo_welcome(name)}
 
 
