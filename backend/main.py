@@ -4,8 +4,11 @@ Runs on http://localhost:8000 with CORS for the Next.js frontend at localhost:18
 """
 
 import asyncio
+import hashlib
 import json
 import os
+import re
+import secrets
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
@@ -33,6 +36,7 @@ load_dotenv()
 from database import (  # noqa: E402
     ConversationState,
     Consumer,
+    DemoIdentity,
     JournalEntry,
     Product,
     Producer,
@@ -178,7 +182,39 @@ app.include_router(whatsapp_router)
 
 # ── Demo Chat (WhatsApp simulator) ──
 
-_DEMO_PHONE = "demo_session"
+_PIN_RE = re.compile(r"^\d{4}$")
+_DEMO_NAME_ALLOWED_RE = re.compile(r"^[A-Za-z0-9ÇĞİÖŞÜçğıöşü _.-]{2,20}$")
+_DEMO_NAME_TRANSLATION = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
+
+
+def _normalize_demo_name(raw_name: str) -> str:
+    # Collapse spaces and trim; keep original Turkish chars for display.
+    cleaned = re.sub(r"\s+", " ", raw_name or "").strip()
+    if not _DEMO_NAME_ALLOWED_RE.fullmatch(cleaned):
+        raise HTTPException(
+            status_code=400,
+            detail="İsim 2-20 karakter olmalı; harf, sayı, boşluk, . _ - kullanabilirsin.",
+        )
+    return cleaned
+
+
+def _demo_name_key(display_name: str) -> str:
+    # Name key is Turkish-insensitive for uniqueness checks (Yiğit = yigit).
+    lowered = display_name.translate(_DEMO_NAME_TRANSLATION).lower()
+    lowered = re.sub(r"[^a-z0-9]+", "", lowered)
+    return lowered
+
+
+def _hash_demo_pin(name_key: str, pin: str) -> str:
+    salt = os.getenv("DEMO_PIN_SALT", "lumina-demo-pin-v1")
+    payload = f"{salt}:{name_key}:{pin}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _build_demo_session_phone(producer_id: str) -> str:
+    return f"demo_session:{producer_id}"
+
+
 def _demo_welcome(name: str = "") -> str:
     greeting = f"Merhaba {name}! " if name else "Merhaba! "
     return (
@@ -190,37 +226,169 @@ def _demo_welcome(name: str = "") -> str:
     )
 
 
+def _build_demo_resume_message(name: str, state: str, product_name: str, day: int) -> str:
+    if state == "awaiting_product_name":
+        return (
+            f"Tekrar hoş geldin {name}.\n\n"
+            "En son *yeni ürün* akışındaydık. "
+            "Devam etmek için ürün adını yaz."
+        )
+    if state == "diary_active":
+        product = product_name or "ürünün"
+        next_day = max(day, 0) + 1
+        return (
+            f"Tekrar hoş geldin {name}.\n\n"
+            f"*{product}* için kaldığımız yerden devam ediyoruz.\n"
+            f"Gün {next_day} kaydına hazırım. Fotoğrafını ve notunu gönder."
+        )
+    if state == "awaiting_story_confirmation":
+        return (
+            f"Tekrar hoş geldin {name}.\n\n"
+            "Önceki hikaye taslağı onay bekliyor.\n"
+            "Lütfen *Evet* veya *Hayır* yazarak devam et."
+        )
+    return _demo_welcome(name)
+
+
+class DemoAuthRequest(BaseModel):
+    name: str
+    pin: str = ""
+
+
+class DemoStartRequest(BaseModel):
+    producer_id: str
+
+
 class DemoChatRequest(BaseModel):
+    producer_id: str
     message: str
 
 
-@app.get("/demo/chat/start")
-async def demo_chat_start(name: str = ""):
-    """Return the initial bot greeting for the demo simulator."""
-    if name:
-        session = get_session()
-        try:
-            producer = session.query(Producer).filter_by(id="demo").first()
-            if producer:
-                producer.name = name
-                session.commit()
-        finally:
-            session.close()
-    return {"reply": _demo_welcome(name)}
+@app.post("/demo/auth")
+@limiter.limit("20/minute")
+async def demo_auth(request: Request, body: DemoAuthRequest):
+    display_name = _normalize_demo_name(body.name)
+    name_key = _demo_name_key(display_name)
+    if not name_key:
+        raise HTTPException(status_code=400, detail="Geçerli bir isim gir.")
+
+    pin = (body.pin or "").strip()
+
+    session = get_session()
+    try:
+        identity = session.query(DemoIdentity).filter_by(name_key=name_key).first()
+
+        if identity:
+            producer = session.query(Producer).filter_by(id=identity.producer_id).first()
+            if not producer:
+                raise HTTPException(status_code=500, detail="Demo hesabı bozuk. Lütfen farklı isim dene.")
+
+            if not pin:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"{producer.name} ismi alındı, isterseniz başka bir isim alın ya da pin kodunuzu girin.",
+                )
+
+            if not _PIN_RE.fullmatch(pin):
+                raise HTTPException(status_code=400, detail="PIN 4 haneli sayı olmalı.")
+
+            if identity.pin_hash != _hash_demo_pin(identity.name_key, pin):
+                raise HTTPException(
+                    status_code=401,
+                    detail=f"{producer.name} ismi alındı, pin kodu hatalı. Başka isim alabilir veya doğru pin girebilirsin.",
+                )
+
+            return {
+                "status": "login",
+                "producer_id": producer.id,
+                "name": producer.name,
+            }
+
+        if not _PIN_RE.fullmatch(pin):
+            raise HTTPException(status_code=400, detail="Yeni kayıt için 4 haneli bir PIN belirle.")
+
+        base_id = f"demo_{make_producer_id(display_name)}"
+        producer_id = base_id
+        while session.query(Producer).filter_by(id=producer_id).first():
+            producer_id = f"{base_id}_{secrets.token_hex(2)}"
+
+        producer = Producer(
+            id=producer_id,
+            name=display_name,
+            city="Demo",
+            bio="Producer demo kullanıcısı",
+        )
+        session.add(producer)
+        session.flush()
+
+        session.add(DemoIdentity(
+            name_key=name_key,
+            display_name=display_name,
+            producer_id=producer_id,
+            pin_hash=_hash_demo_pin(name_key, pin),
+        ))
+        session.commit()
+
+        return {
+            "status": "created",
+            "producer_id": producer_id,
+            "name": display_name,
+        }
+    finally:
+        session.close()
+
+
+@app.post("/demo/chat/start")
+async def demo_chat_start(body: DemoStartRequest):
+    """Return a welcome/resume message for a specific demo producer session."""
+    session = get_session()
+    try:
+        identity = session.query(DemoIdentity).filter_by(producer_id=body.producer_id).first()
+        producer = session.query(Producer).filter_by(id=body.producer_id).first()
+        if not identity or not producer:
+            raise HTTPException(status_code=404, detail="Demo kullanıcı bulunamadı")
+    finally:
+        session.close()
+
+    from whatsapp_state import get_or_create_state  # noqa: E402
+    session_phone = _build_demo_session_phone(body.producer_id)
+    conv = get_or_create_state(session_phone, body.producer_id)
+
+    reply = _build_demo_resume_message(
+        name=producer.name,
+        state=conv.state,
+        product_name=conv.current_product_name or "",
+        day=conv.current_day or 0,
+    )
+
+    return {
+        "reply": reply,
+        "producer_id": producer.id,
+        "producer_name": producer.name,
+        "state": conv.state,
+    }
 
 
 @app.post("/demo/chat")
 @limiter.limit("30/minute")
 async def demo_chat(request: Request, req: DemoChatRequest):
     """
-    Handle a message in the demo WhatsApp simulator.
-    Uses elif_korkmaz's profile and a fixed demo session phone.
+    Handle a message in the demo WhatsApp simulator for a specific producer.
     """
     from whatsapp_state import handle_message_for_producer  # noqa: E402
+    session = get_session()
+    try:
+        identity = session.query(DemoIdentity).filter_by(producer_id=req.producer_id).first()
+        if not identity:
+            raise HTTPException(status_code=404, detail="Demo kullanıcı bulunamadı")
+    finally:
+        session.close()
+
+    session_phone = _build_demo_session_phone(req.producer_id)
 
     replies = await handle_message_for_producer(
-        producer_id="demo",
-        session_phone=_DEMO_PHONE,
+        producer_id=req.producer_id,
+        session_phone=session_phone,
         body_text=req.message,
     )
     return {"reply": "\n\n".join(replies)}
@@ -230,6 +398,7 @@ async def demo_chat(request: Request, req: DemoChatRequest):
 @limiter.limit("10/minute")
 async def demo_chat_photo(
     request: Request,
+    producer_id: str = Form(...),
     text: str = Form(""),
     file: UploadFile = File(...),
 ):
@@ -239,6 +408,13 @@ async def demo_chat_photo(
     """
     import time
     from whatsapp_state import handle_message_for_producer_with_media  # noqa: E402
+    session = get_session()
+    try:
+        identity = session.query(DemoIdentity).filter_by(producer_id=producer_id).first()
+        if not identity:
+            raise HTTPException(status_code=404, detail="Demo kullanıcı bulunamadı")
+    finally:
+        session.close()
 
     # Validate content-type header (first line of defence)
     if file.content_type not in _ALLOWED_IMAGE_TYPES:
@@ -260,7 +436,8 @@ async def demo_chat_photo(
     if not matched:
         raise HTTPException(status_code=415, detail="File content does not match an allowed image format.")
 
-    upload_dir = os.path.join("uploads", "demo")
+    safe_producer_id = re.sub(r"[^a-zA-Z0-9_-]", "", producer_id)
+    upload_dir = os.path.join("uploads", "demo", safe_producer_id)
     os.makedirs(upload_dir, exist_ok=True)
     filename = f"demo_{int(time.time())}.{ext}"
     file_path = os.path.join(upload_dir, filename)
@@ -269,8 +446,8 @@ async def demo_chat_photo(
         f.write(contents)
 
     replies = await handle_message_for_producer_with_media(
-        producer_id="demo",
-        session_phone=_DEMO_PHONE,
+        producer_id=producer_id,
+        session_phone=_build_demo_session_phone(producer_id),
         body_text=text or "",
         local_photo_path=file_path,
         media_content_type=file.content_type or "image/jpeg",
@@ -280,16 +457,19 @@ async def demo_chat_photo(
 
 @app.get("/demo/email-preview")
 @limiter.limit("10/minute")
-async def demo_email_preview(request: Request):
+async def demo_email_preview(request: Request, producer_id: str):
     """Build a live email preview payload from the producer's real demo journal."""
     session = get_session()
     try:
-        producer = session.query(Producer).filter_by(id="demo").first()
-        if not producer:
+        identity = session.query(DemoIdentity).filter_by(producer_id=producer_id).first()
+        producer = session.query(Producer).filter_by(id=producer_id).first()
+        if not identity or not producer:
             raise HTTPException(status_code=404, detail="Demo üretici bulunamadı")
 
         # Prefer the current demo session product, then latest WhatsApp journal product.
-        conv = session.query(ConversationState).filter_by(phone_e164="demo_session").first()
+        conv = session.query(ConversationState).filter_by(
+            phone_e164=_build_demo_session_phone(producer.id)
+        ).first()
         selected_product_name = (conv.current_product_name if conv and conv.current_product_name else "").strip()
 
         if not selected_product_name:

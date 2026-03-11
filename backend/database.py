@@ -171,6 +171,17 @@ class BuyerToken(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 
+class DemoIdentity(Base):
+    __tablename__ = "demo_identities"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name_key = Column(String, unique=True, index=True, nullable=False)
+    display_name = Column(String, nullable=False)
+    producer_id = Column(String, ForeignKey("producers.id"), unique=True, nullable=False)
+    pin_hash = Column(String, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
 # ── Engine & Session ──
 
 _engine = create_engine("sqlite:///journal.db", echo=False)

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+const DEMO_AUTH_STORAGE_KEY = "lumina_demo_auth_v1";
 
 interface Message {
   from: "user" | "bot";
@@ -23,6 +24,12 @@ interface EmailPreviewData {
   excerpt: string;
   emotions: string[];
   firstDay: number;
+}
+
+interface DemoAuthPayload {
+  producer_id: string;
+  name: string;
+  status: "created" | "login";
 }
 
 type Phase = "chat" | "form" | "email";
@@ -273,8 +280,13 @@ function EmailView({
 
 /* ── Main Component ── */
 export default function ProducerDemo() {
+  const [producerId, setProducerId] = useState("");
   const [visitorName, setVisitorName] = useState("");
   const [nameInput, setNameInput] = useState("");
+  const [pinInput, setPinInput] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
+  const [bootstrapping, setBootstrapping] = useState(true);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -318,24 +330,115 @@ export default function ProducerDemo() {
     });
   }
 
-  function startChat(name: string) {
-    setVisitorName(name);
-    setTyping(true);
-    fetch(`${API}/demo/chat/start?name=${encodeURIComponent(name)}`)
-      .then((r) => r.json())
-      .then(async (d) => {
-        await new Promise((r) => setTimeout(r, 1200));
-        setTyping(false);
-        setMessages([{ from: "bot", text: d.reply }]);
-        setStarted(true);
-      })
-      .catch(() => {
-        setTyping(false);
-        setMessages([{ from: "bot", text: "Bağlantı kurulamadı. Backend çalışıyor mu?" }]);
-      });
+  function persistAuth(nextProducerId: string, nextName: string) {
+    if (typeof window === "undefined") return;
+    localStorage.setItem(
+      DEMO_AUTH_STORAGE_KEY,
+      JSON.stringify({ producerId: nextProducerId, name: nextName }),
+    );
   }
 
-  useEffect(() => {}, []);
+  function clearAuth() {
+    if (typeof window === "undefined") return;
+    localStorage.removeItem(DEMO_AUTH_STORAGE_KEY);
+  }
+
+  async function startChatSession(nextProducerId: string, nextName: string) {
+    setAuthError("");
+    setProducerId(nextProducerId);
+    setVisitorName(nextName);
+    setTyping(true);
+    try {
+      const res = await fetch(`${API}/demo/chat/start`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ producer_id: nextProducerId }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Demo oturumu başlatılamadı");
+      }
+      const data = await res.json();
+      await new Promise((r) => setTimeout(r, 900));
+      setMessages([{ from: "bot", text: data.reply }]);
+      setStarted(true);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Demo oturumu başlatılamadı";
+      clearAuth();
+      setProducerId("");
+      setVisitorName("");
+      setStarted(false);
+      setMessages([]);
+      setAuthError(message);
+    } finally {
+      setTyping(false);
+      setBootstrapping(false);
+    }
+  }
+
+  async function authenticateAndStart() {
+    const trimmedName = nameInput.trim();
+    const trimmedPin = pinInput.trim();
+
+    if (!trimmedName) {
+      setAuthError("Lütfen bir isim gir.");
+      return;
+    }
+    if (trimmedPin && !/^\d{4}$/.test(trimmedPin)) {
+      setAuthError("PIN 4 haneli sayı olmalı.");
+      return;
+    }
+
+    setAuthLoading(true);
+    setAuthError("");
+    try {
+      const res = await fetch(`${API}/demo/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: trimmedName, pin: trimmedPin }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Giriş başarısız");
+      }
+
+      const payload = await res.json() as DemoAuthPayload;
+      persistAuth(payload.producer_id, payload.name);
+      setMessages([]);
+      setInput("");
+      setCompleted(false);
+      setPhase("chat");
+      await startChatSession(payload.producer_id, payload.name);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "Giriş başarısız";
+      setAuthError(msg);
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const raw = localStorage.getItem(DEMO_AUTH_STORAGE_KEY);
+    if (!raw) {
+      setBootstrapping(false);
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(raw) as { producerId?: string; name?: string };
+      if (parsed.producerId && parsed.name) {
+        void startChatSession(parsed.producerId, parsed.name);
+        return;
+      }
+    } catch {
+      // Fall through to clearing broken cache.
+    }
+
+    clearAuth();
+    setBootstrapping(false);
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -362,14 +465,22 @@ export default function ProducerDemo() {
   }
 
   async function sendToBot(text: string, imageUrl?: string) {
+    if (!producerId) {
+      await addBotMessage("Oturum bulunamadı. Lütfen yeniden giriş yap.");
+      return;
+    }
     setMessages((prev) => [...prev, { from: "user", text: imageUrl ? "" : text, imageUrl }]);
     setLoading(true);
     try {
       const res = await fetch(`${API}/demo/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ producer_id: producerId, message: text }),
       });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Mesaj gönderilemedi");
+      }
       const data = await res.json();
       await addBotMessage(data.reply);
     } catch {
@@ -400,6 +511,10 @@ export default function ProducerDemo() {
 
   async function sendPhotoWithCaption() {
     if (!photoComposer || loading) return;
+    if (!producerId) {
+      await addBotMessage("Oturum bulunamadı. Lütfen yeniden giriş yap.");
+      return;
+    }
 
     const caption = photoCaption.trim();
     if (!caption) return;
@@ -415,6 +530,7 @@ export default function ProducerDemo() {
 
     try {
       const formData = new FormData();
+      formData.append("producer_id", producerId);
       formData.append("file", file);
       formData.append("text", caption);
 
@@ -437,11 +553,11 @@ export default function ProducerDemo() {
   }
 
   async function openEmailPreview() {
-    if (!buyerName.trim() || emailPreviewLoading) return;
+    if (!buyerName.trim() || emailPreviewLoading || !producerId) return;
     setEmailPreviewLoading(true);
     setEmailPreviewError("");
     try {
-      const res = await fetch(`${API}/demo/email-preview`);
+      const res = await fetch(`${API}/demo/email-preview?producer_id=${encodeURIComponent(producerId)}`);
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.detail || "Önizleme hazırlanamadı");
@@ -457,8 +573,46 @@ export default function ProducerDemo() {
     }
   }
 
+  function switchAccount() {
+    clearAuth();
+    setProducerId("");
+    setVisitorName("");
+    setNameInput("");
+    setPinInput("");
+    setAuthError("");
+    setMessages([]);
+    setInput("");
+    setStarted(false);
+    setCompleted(false);
+    setPhase("chat");
+    setBuyerName("");
+    setBuyerEmail("");
+    setEmailPreviewData(null);
+    setEmailPreviewError("");
+    setPhotoComposer(null);
+    setPhotoCaption("");
+    setBootstrapping(false);
+  }
+
   // Name entry screen
-  if (!visitorName) {
+  if (bootstrapping) {
+    return (
+      <div style={{
+        minHeight: "100vh",
+        background: "#111b21",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: "#8e8e93",
+        fontFamily: "'Segoe UI', sans-serif",
+        padding: "24px",
+      }}>
+        Demo oturumu yükleniyor...
+      </div>
+    );
+  }
+
+  if (!visitorName || !producerId) {
     return (
       <div style={{
         minHeight: "100vh",
@@ -482,15 +636,16 @@ export default function ProducerDemo() {
             Lumina AI Demo
           </h2>
           <p style={{ color: "#8e8e93", fontSize: 15, margin: "0 0 32px", lineHeight: 1.5 }}>
-            Sizi nasıl karşılayalım?
+            İsim ve 4 haneli PIN ile giriş yap.
           </p>
-          <form onSubmit={(e) => { e.preventDefault(); if (nameInput.trim()) startChat(nameInput.trim()); }}>
+          <form onSubmit={(e) => { e.preventDefault(); void authenticateAndStart(); }}>
             <input
               autoFocus
               type="text"
               value={nameInput}
+              maxLength={20}
               onChange={(e) => setNameInput(e.target.value)}
-              placeholder="Adınızı yazın..."
+              placeholder="Ad Soyad (max 20)"
               style={{
                 width: "100%",
                 padding: "14px 18px",
@@ -504,24 +659,52 @@ export default function ProducerDemo() {
                 marginBottom: 16,
               }}
             />
+            <input
+              type="password"
+              value={pinInput}
+              maxLength={4}
+              onChange={(e) => setPinInput(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              placeholder="4 haneli PIN"
+              style={{
+                width: "100%",
+                padding: "14px 18px",
+                borderRadius: 12,
+                border: "1px solid rgba(255,255,255,0.1)",
+                background: "rgba(255,255,255,0.06)",
+                color: "#fff",
+                fontSize: 15,
+                outline: "none",
+                boxSizing: "border-box",
+                marginBottom: 16,
+                letterSpacing: "0.3em",
+              }}
+            />
+            {authError && (
+              <p style={{ margin: "0 0 14px", color: "#ff8080", fontSize: 13, lineHeight: 1.5 }}>
+                {authError}
+              </p>
+            )}
             <button
               type="submit"
-              disabled={!nameInput.trim()}
+              disabled={!nameInput.trim() || authLoading}
               style={{
                 width: "100%",
                 padding: "14px",
                 borderRadius: 9999,
                 border: "none",
-                background: nameInput.trim() ? "#b48c50" : "#3a3a3c",
+                background: nameInput.trim() && !authLoading ? "#b48c50" : "#3a3a3c",
                 color: "#fff",
                 fontSize: 15,
                 fontWeight: 600,
-                cursor: nameInput.trim() ? "pointer" : "default",
+                cursor: nameInput.trim() && !authLoading ? "pointer" : "default",
                 transition: "background 0.2s",
               }}
             >
-              Demoya Başla
+              {authLoading ? "Bağlanıyor..." : "Demoya Başla"}
             </button>
+            <p style={{ color: "#6f7d86", fontSize: 12, marginTop: 14, lineHeight: 1.55 }}>
+              Bu isim daha önce alındıysa aynı isimle giriş için PIN gerekir.
+            </p>
           </form>
         </div>
       </div>
@@ -536,7 +719,7 @@ export default function ProducerDemo() {
         buyerEmail={buyerEmail}
         previewData={emailPreviewData}
         visitorName={visitorName}
-        onCTA={() => router.push("/journal/demo")}
+        onCTA={() => router.push(`/journal/${producerId}`)}
       />
     );
   }
@@ -552,6 +735,25 @@ export default function ProducerDemo() {
       fontFamily: "'Segoe UI', sans-serif",
       padding: "24px",
     }}>
+      <button
+        onClick={switchAccount}
+        style={{
+          position: "fixed",
+          top: 16,
+          right: 16,
+          zIndex: 20,
+          padding: "8px 14px",
+          borderRadius: 9999,
+          border: "1px solid rgba(255,255,255,0.18)",
+          background: "rgba(17,27,33,0.85)",
+          color: "#c6d1d8",
+          fontSize: 12,
+          cursor: "pointer",
+          fontFamily: "'Segoe UI', sans-serif",
+        }}
+      >
+        Hesabı Değiştir
+      </button>
 
       {/* ── Phone shell wrapper (dims in form phase) ── */}
       <div style={{
