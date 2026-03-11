@@ -486,6 +486,8 @@ export default function JournalBook({ data }: { data: JournalData }) {
   const bookRef = useRef<FlipBookHandle | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+  const [mobilePage, setMobilePage] = useState(0);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -504,6 +506,239 @@ export default function JournalBook({ data }: { data: JournalData }) {
   /* Determine which product image to use for cover/final */
   const lastEntry = data.diary[data.diary.length - 1];
   const productImage = lastEntry ? lastEntry.image.split("?")[0] : undefined;
+
+  const mobileCards = [
+    { id: "cover", kind: "cover" as const },
+    ...data.diary.map((entry, i) => ({ id: `entry-${entry.day}-${i}`, kind: "entry" as const, entry })),
+    { id: "final", kind: "final" as const },
+  ];
+
+  const mobileTotalPages = mobileCards.length;
+  const activeMobileCard = mobileCards[mobilePage];
+  const nextMobileCard = mobileCards[Math.min(mobileCards.length - 1, mobilePage + 1)];
+
+  const goNextMobile = () => setMobilePage((prev) => Math.min(prev + 1, mobileCards.length - 1));
+  const goPrevMobile = () => setMobilePage((prev) => Math.max(prev - 1, 0));
+
+  const handleMobileTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    setTouchStartX(e.changedTouches[0]?.clientX ?? null);
+  };
+
+  const handleMobileTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+    const delta = endX - touchStartX;
+    if (delta <= -54) {
+      goNextMobile();
+    } else if (delta >= 54) {
+      goPrevMobile();
+    }
+    setTouchStartX(null);
+  };
+
+  function renderMobileCard(card: (typeof mobileCards)[number]) {
+    if (card.kind === "cover") {
+      return (
+        <div style={{
+          height: "100%",
+          borderRadius: 22,
+          background: "linear-gradient(160deg, #1a1614 0%, #2a2420 50%, #1a1614 100%)",
+          color: "#f0ebe3",
+          border: "1px solid rgba(180,140,80,0.2)",
+          padding: "28px 20px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          textAlign: "center",
+          boxSizing: "border-box",
+        }}>
+          {productImage && (
+            <img
+              src={productImage}
+              alt={data.productName}
+              style={{
+                width: 120,
+                height: 120,
+                objectFit: "contain",
+                marginBottom: 18,
+                filter: "drop-shadow(0 0 20px rgba(180,140,80,0.25))",
+              }}
+            />
+          )}
+          <span style={{ fontSize: 10, letterSpacing: "0.28em", textTransform: "uppercase", color: "rgba(180,140,80,0.7)", marginBottom: 10, ...bodyFont }}>
+            Zanaatkârın Günlüğü
+          </span>
+          <h3 style={{ fontSize: 28, lineHeight: 1.2, margin: "0 0 10px", ...headingFont }}>
+            {data.productName}
+          </h3>
+          <p style={{ fontSize: 13, color: "rgba(240,235,227,0.62)", margin: "0 0 20px", ...bodyFont }}>
+            {data.productMeaning}
+          </p>
+          <p style={{ fontSize: 15, margin: "0 0 4px", ...bodyFont }}>{data.artisan.name}</p>
+          <p style={{ fontSize: 12, color: "rgba(240,235,227,0.6)", margin: 0, ...bodyFont }}>{data.artisan.location}</p>
+        </div>
+      );
+    }
+
+    if (card.kind === "final") {
+      return (
+        <div style={{
+          height: "100%",
+          borderRadius: 22,
+          background: "linear-gradient(160deg, #1a1614 0%, #2a2420 50%, #1a1614 100%)",
+          color: "#f0ebe3",
+          border: "1px solid rgba(180,140,80,0.2)",
+          padding: "28px 20px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          textAlign: "center",
+          boxSizing: "border-box",
+        }}>
+          <span style={{ fontSize: 10, letterSpacing: "0.24em", textTransform: "uppercase", color: "rgba(180,140,80,0.7)", marginBottom: 14, ...bodyFont }}>
+            Yolculuk Başladı
+          </span>
+          <h3 style={{ fontSize: 26, lineHeight: 1.2, margin: "0 0 12px", ...headingFont }}>
+            {data.productName}
+          </h3>
+          <p style={{ fontSize: 14, color: "rgba(240,235,227,0.7)", margin: "0 0 20px", ...bodyFont }}>
+            Tahmini teslim: {data.estimatedDelivery}
+          </p>
+          <p style={{ fontSize: 15, margin: "0 0 4px", ...bodyFont }}>{data.artisan.name}</p>
+          <p style={{ fontSize: 12, color: "rgba(240,235,227,0.6)", margin: 0, ...bodyFont }}>{data.artisan.location}</p>
+        </div>
+      );
+    }
+
+    const entry = card.entry;
+    return (
+      <div style={{
+        height: "100%",
+        borderRadius: 22,
+        background: "#faf7f2",
+        border: "1px solid rgba(26,22,20,0.08)",
+        overflow: "hidden",
+        display: "flex",
+        flexDirection: "column",
+        boxSizing: "border-box",
+      }}>
+        <div style={{ position: "relative", height: "42%" }}>
+          <img src={entry.image} alt={`Gün ${entry.day}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <span style={{
+            position: "absolute",
+            top: 12,
+            left: 12,
+            background: "rgba(26,22,20,0.78)",
+            color: "#f0ebe3",
+            borderRadius: 9999,
+            padding: "6px 12px",
+            fontSize: 10,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
+            ...bodyFont,
+          }}>
+            Gün {entry.day}
+          </span>
+        </div>
+        <div style={{ padding: "16px 16px 18px", display: "flex", flexDirection: "column", gap: 10, overflowY: "auto" }}>
+          <p style={{ fontSize: 13, lineHeight: 1.65, color: "#1a1614", margin: 0, ...bodyFont }}>
+            {entry.story}
+          </p>
+          {entry.emotions && entry.emotions.length > 0 && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {entry.emotions.map((emotion) => (
+                <span key={emotion} style={{
+                  fontSize: 10,
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
+                  color: "rgba(180,140,80,0.85)",
+                  border: "1px solid rgba(180,140,80,0.2)",
+                  background: "rgba(180,140,80,0.08)",
+                  borderRadius: 9999,
+                  padding: "4px 10px",
+                  ...bodyFont,
+                }}>
+                  {emotion}
+                </span>
+              ))}
+            </div>
+          )}
+          {entry.challenge && (
+            <div style={{ marginTop: 2, borderTop: "1px solid rgba(26,22,20,0.08)", paddingTop: 10 }}>
+              <p style={{ fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: "rgba(180,100,80,0.5)", margin: "0 0 6px", ...bodyFont }}>
+                Zorluk
+              </p>
+              <p style={{ fontSize: 12, lineHeight: 1.5, color: "rgba(26,22,20,0.65)", margin: 0, ...bodyFont }}>
+                {entry.challenge}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (isMobile) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, width: "100%" }}>
+        <div style={{ width: "100%", maxWidth: 430, padding: "0 8px", boxSizing: "border-box" }}>
+          <div
+            style={{ position: "relative", height: "min(74svh, 620px)" }}
+            onTouchStart={handleMobileTouchStart}
+            onTouchEnd={handleMobileTouchEnd}
+          >
+            {nextMobileCard && mobilePage < mobileCards.length - 1 && (
+              <div style={{
+                position: "absolute",
+                inset: 0,
+                transform: "translate(12px, 12px) scale(0.97)",
+                opacity: 0.66,
+                pointerEvents: "none",
+              }}>
+                {renderMobileCard(nextMobileCard)}
+              </div>
+            )}
+            <div style={{
+              position: "absolute",
+              inset: 0,
+              transform: "translate(0, 0)",
+              transition: "transform 0.24s ease",
+            }}>
+              {renderMobileCard(activeMobileCard)}
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <button onClick={goPrevMobile} className="journal-nav-btn" disabled={mobilePage === 0}>
+            &#8249;
+          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+            {mobileCards.map((card, i) => (
+              <div
+                key={card.id}
+                style={{
+                  width: i === mobilePage ? 16 : 4,
+                  height: 4,
+                  borderRadius: i === mobilePage ? 2 : 999,
+                  background: i === mobilePage ? "rgba(180,140,80,0.5)" : "rgba(26,22,20,0.15)",
+                  transition: "all 0.3s ease",
+                }}
+              />
+            ))}
+          </div>
+          <button onClick={goNextMobile} className="journal-nav-btn" disabled={mobilePage === mobileCards.length - 1}>
+            &#8250;
+          </button>
+        </div>
+        <span style={{ fontSize: 11, color: "rgba(26,22,20,0.3)", letterSpacing: "0.08em", ...bodyFont }}>
+          sola/sağa kaydır • {mobilePage + 1}/{mobileTotalPages}
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "24px" }}>

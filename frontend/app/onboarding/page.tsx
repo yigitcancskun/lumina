@@ -162,7 +162,7 @@ export default function OnboardingPage() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        padding: "40px 24px",
+        padding: "clamp(16px, 4vw, 40px) clamp(14px, 4vw, 24px)",
         position: "relative",
         overflow: "hidden",
         ...body,
@@ -252,7 +252,7 @@ export default function OnboardingPage() {
         WebkitBackdropFilter: "blur(40px)",
         border: "1px solid rgba(255,255,255,0.45)",
         borderRadius: "28px",
-        padding: "48px 40px",
+        padding: "clamp(24px, 5vw, 48px) clamp(16px, 5vw, 40px)",
         boxShadow: "0 20px 60px rgba(26,22,20,0.05), 0 2px 16px rgba(26,22,20,0.02), inset 0 1px 0 rgba(255,255,255,0.5)",
     };
 
@@ -310,7 +310,7 @@ export default function OnboardingPage() {
             <FloatingOrbs />
 
             {/* Ana sayfaya dön */}
-            <div style={{ position: "fixed", top: "24px", left: "28px", zIndex: 50 }}>
+            <div style={{ position: "fixed", top: "max(12px, env(safe-area-inset-top))", left: "clamp(12px, 4vw, 28px)", zIndex: 50 }}>
                 <Link href="/" style={{
                     display: "flex", alignItems: "center", gap: "8px",
                     fontSize: "14px", fontWeight: 400, color: "rgba(26,22,20,0.45)",

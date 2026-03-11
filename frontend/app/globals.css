@@ -32,6 +32,13 @@ a {
   color: inherit;
 }
 
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+  min-height: 44px;
+}
+
 /* ══════ Landing Page — Hero Effects ══════ */
 
 /* Gradient text */
@@ -248,6 +255,11 @@ a {
 .journal-nav-btn:hover {
   background: #1a1a1a0a;
   border-color: rgba(180, 140, 80, 0.3);
+}
+
+.journal-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .journal-navbar {

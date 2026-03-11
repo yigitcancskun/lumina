@@ -7,6 +7,7 @@ const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
 export default function BugReportButton() {
   const pathname = usePathname();
+  const isProducerDemo = pathname?.startsWith("/producer-demo");
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [reporter, setReporter] = useState("");
@@ -38,17 +39,17 @@ export default function BugReportButton() {
         title="Hata Bildir"
         style={{
           position: "fixed",
-          bottom: 20,
+          bottom: isProducerDemo ? "calc(env(safe-area-inset-bottom) + 104px)" : "calc(env(safe-area-inset-bottom) + 16px)",
           right: 20,
           zIndex: 9999,
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           borderRadius: "50%",
           background: "rgba(30,30,30,0.85)",
           backdropFilter: "blur(8px)",
           border: "1px solid rgba(255,255,255,0.12)",
           color: "#fff",
-          fontSize: 20,
+          fontSize: 22,
           cursor: "pointer",
           display: "flex",
           alignItems: "center",

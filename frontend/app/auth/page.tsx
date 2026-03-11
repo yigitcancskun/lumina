@@ -71,7 +71,7 @@ export default function AuthPage() {
         backdropFilter: "blur(40px)",
         border: "1px solid rgba(255,255,255,0.6)",
         borderRadius: 24,
-        padding: "48px 40px",
+        padding: "clamp(24px, 5vw, 48px) clamp(18px, 5vw, 40px)",
         boxShadow: "0 8px 32px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04)",
       }}>
         {/* Tabs */}

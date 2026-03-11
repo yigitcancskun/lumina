@@ -98,7 +98,7 @@ function EmailView({
 
   return (
     <div style={{
-      minHeight: "100vh",
+      minHeight: "100dvh",
       background: "#111b21",
       display: "flex",
       alignItems: "center",
@@ -301,6 +301,8 @@ export default function ProducerDemo() {
   const [emailPreviewError, setEmailPreviewError] = useState("");
   const [photoComposer, setPhotoComposer] = useState<PhotoComposerState | null>(null);
   const [photoCaption, setPhotoCaption] = useState("");
+  const [isMobileLayout, setIsMobileLayout] = useState(false);
+  const [guideDrawerOpen, setGuideDrawerOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -439,6 +441,28 @@ export default function ProducerDemo() {
     clearAuth();
     setBootstrapping(false);
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const checkViewport = () => {
+      const mobile = window.innerWidth <= 960;
+      setIsMobileLayout(mobile);
+      if (!mobile) {
+        setGuideDrawerOpen(false);
+      }
+    };
+
+    checkViewport();
+    window.addEventListener("resize", checkViewport);
+    return () => window.removeEventListener("resize", checkViewport);
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "chat") {
+      setGuideDrawerOpen(false);
+    }
+  }, [phase]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -598,7 +622,7 @@ export default function ProducerDemo() {
   if (bootstrapping) {
     return (
       <div style={{
-        minHeight: "100vh",
+        minHeight: "100dvh",
         background: "#111b21",
         display: "flex",
         alignItems: "center",
@@ -615,7 +639,7 @@ export default function ProducerDemo() {
   if (!visitorName || !producerId) {
     return (
       <div style={{
-        minHeight: "100vh",
+        minHeight: "100dvh",
         background: "#111b21",
         display: "flex",
         alignItems: "center",
@@ -726,23 +750,25 @@ export default function ProducerDemo() {
 
   return (
     <div style={{
-      minHeight: "100vh",
+      minHeight: "100dvh",
       background: "#111b21",
       display: "flex",
-      alignItems: "center",
+      alignItems: isMobileLayout ? "stretch" : "center",
       justifyContent: "center",
-      gap: 40,
+      gap: isMobileLayout ? 0 : 40,
       fontFamily: "'Segoe UI', sans-serif",
-      padding: "24px",
+      padding: isMobileLayout ? "0" : "24px",
+      position: "relative",
     }}>
       <button
         onClick={switchAccount}
         style={{
           position: "fixed",
-          top: 16,
+          top: isMobileLayout ? "calc(env(safe-area-inset-top) + 10px)" : 16,
           right: 16,
-          zIndex: 20,
-          padding: "8px 14px",
+          zIndex: 70,
+          minHeight: 44,
+          padding: "10px 14px",
           borderRadius: 9999,
           border: "1px solid rgba(255,255,255,0.18)",
           background: "rgba(17,27,33,0.85)",
@@ -755,24 +781,62 @@ export default function ProducerDemo() {
         Hesabı Değiştir
       </button>
 
+      {phase === "chat" && isMobileLayout && (
+        <button
+          onClick={() => setGuideDrawerOpen((prev) => !prev)}
+          style={{
+            position: "fixed",
+            right: 12,
+            top: "50%",
+            transform: "translateY(-50%)",
+            zIndex: 65,
+            width: 52,
+            minHeight: 120,
+            borderRadius: 18,
+            border: "1px solid rgba(255,255,255,0.18)",
+            background: "rgba(32,44,51,0.92)",
+            color: "#e9edef",
+            fontSize: 11,
+            lineHeight: 1.25,
+            letterSpacing: "0.03em",
+            cursor: "pointer",
+            padding: "10px 8px",
+            boxShadow: "0 12px 30px rgba(0,0,0,0.35)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            writingMode: "vertical-rl",
+            textOrientation: "mixed",
+          }}
+          aria-label="Demo rehberini aç"
+        >
+          Rehber {guideDrawerOpen ? "•" : "→"}
+        </button>
+      )}
+
       {/* ── Phone shell wrapper (dims in form phase) ── */}
       <div style={{
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        gap: 16,
+        justifyContent: "center",
+        gap: isMobileLayout ? 12 : 16,
         transition: "opacity 0.5s ease, transform 0.5s ease",
         opacity: phase === "form" ? 0.35 : 1,
         transform: phase === "form" ? "scale(0.95)" : "scale(1)",
         pointerEvents: phase === "form" ? "none" : "auto",
         flexShrink: 0,
+        width: isMobileLayout ? "100%" : "auto",
+        paddingTop: isMobileLayout ? "calc(env(safe-area-inset-top) + 12px)" : 0,
+        paddingBottom: isMobileLayout ? "calc(env(safe-area-inset-bottom) + 10px)" : 0,
       }}>
         {/* Phone shell */}
         <div style={{
-          width: "min(420px, 100vw)",
-          height: "min(780px, 100svh)",
+          width: isMobileLayout ? "min(440px, calc(100vw - 16px))" : "min(420px, 100vw)",
+          height: isMobileLayout ? "calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)" : "min(780px, 100svh)",
           background: "#0b141a",
-          borderRadius: "clamp(0px, 4vw, 32px)",
+          borderRadius: isMobileLayout ? 24 : "clamp(0px, 4vw, 32px)",
           position: "relative",
           overflow: "hidden",
           display: "flex",
@@ -809,11 +873,25 @@ export default function ProducerDemo() {
             </div>
           </div>
 
+          {isMobileLayout && (
+            <div style={{
+              background: "rgba(32,44,51,0.92)",
+              borderTop: "1px solid rgba(255,255,255,0.05)",
+              borderBottom: "1px solid rgba(255,255,255,0.05)",
+              padding: "8px 12px",
+              flexShrink: 0,
+            }}>
+              <p style={{ color: "#9db2bf", fontSize: 11.5, lineHeight: 1.45, margin: 0 }}>
+                Hızlı başlangıç: <strong style={{ color: "#e9edef" }}>2</strong> yaz → ürün adını gir → gün notunu paylaş.
+              </p>
+            </div>
+          )}
+
           {/* Chat area */}
           <div style={{
             flex: 1,
             overflowY: "auto",
-            padding: "16px 12px",
+            padding: isMobileLayout ? "16px 12px 104px" : "16px 12px",
             display: "flex",
             flexDirection: "column",
             gap: 6,
@@ -1016,17 +1094,24 @@ export default function ProducerDemo() {
           {/* Input bar */}
           <div style={{
             background: "#202c33",
-            padding: "10px 12px",
+            padding: isMobileLayout ? "10px 12px calc(10px + env(safe-area-inset-bottom))" : "10px 12px",
             display: "flex",
             alignItems: "center",
             gap: 10,
             flexShrink: 0,
+            position: isMobileLayout ? "absolute" : "relative",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 25,
+            borderTop: "1px solid rgba(255,255,255,0.05)",
           }}>
             {/* Hidden file input */}
             <input
               ref={fileInputRef}
               type="file"
               accept="image/*"
+              capture="environment"
               onChange={handleImageUpload}
               style={{ display: "none" }}
             />
@@ -1036,7 +1121,7 @@ export default function ProducerDemo() {
               disabled={!started || loading || !!photoComposer}
               title="Fotoğraf gönder"
               style={{
-                width: 40, height: 40, borderRadius: "50%",
+                width: 44, height: 44, borderRadius: "50%",
                 background: "transparent",
                 border: "none", cursor: started && !loading && !photoComposer ? "pointer" : "default",
                 display: "flex", alignItems: "center", justifyContent: "center",
@@ -1061,6 +1146,7 @@ export default function ProducerDemo() {
                 background: "#2a3942",
                 border: "none",
                 borderRadius: 24,
+                minHeight: 44,
                 padding: "10px 18px",
                 color: "#e9edef",
                 fontSize: 15,
@@ -1089,7 +1175,7 @@ export default function ProducerDemo() {
         {/* ── Completion CTA (appears after product done) ── */}
         {completed && phase === "chat" && (
           <div style={{
-            width: "min(420px, 100vw)",
+            width: isMobileLayout ? "min(440px, calc(100vw - 16px))" : "min(420px, 100vw)",
             padding: "18px 22px",
             background: "linear-gradient(135deg, rgba(0,168,132,0.12), rgba(180,140,80,0.12))",
             border: "1px solid rgba(0,168,132,0.25)",
@@ -1131,13 +1217,26 @@ export default function ProducerDemo() {
       {/* ── Right panel: Guide or Buyer Form ── */}
       {phase === "chat" && (
         <div className="guide-panel" style={{
-          width: 320,
-          maxHeight: "min(780px, 100svh)",
+          width: isMobileLayout ? "min(300px, 75vw)" : 320,
+          maxHeight: isMobileLayout ? "calc(100dvh - 120px)" : "min(780px, 100svh)",
           overflowY: "auto",
           display: "flex",
           flexDirection: "column",
           gap: 16,
           flexShrink: 0,
+          position: isMobileLayout ? "fixed" : "relative",
+          top: isMobileLayout ? "calc(env(safe-area-inset-top) + 72px)" : undefined,
+          right: isMobileLayout ? 12 : undefined,
+          zIndex: isMobileLayout ? 64 : undefined,
+          background: isMobileLayout ? "rgba(17,27,33,0.96)" : "transparent",
+          border: isMobileLayout ? "1px solid rgba(255,255,255,0.12)" : "none",
+          borderRadius: isMobileLayout ? 16 : 0,
+          padding: isMobileLayout ? "12px" : 0,
+          boxShadow: isMobileLayout ? "0 20px 42px rgba(0,0,0,0.45)" : "none",
+          transform: isMobileLayout ? (guideDrawerOpen ? "translateX(0)" : "translateX(calc(100% + 16px))") : "none",
+          opacity: isMobileLayout ? (guideDrawerOpen ? 1 : 0) : 1,
+          pointerEvents: isMobileLayout ? (guideDrawerOpen ? "auto" : "none") : "auto",
+          transition: "transform 0.28s ease, opacity 0.22s ease",
         }}>
           <div style={{ marginBottom: 8 }}>
             <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", color: "#00a884", marginBottom: 8 }}>
@@ -1195,10 +1294,10 @@ export default function ProducerDemo() {
 
       {phase === "form" && (
         <div style={{
-          width: 380,
+          width: isMobileLayout ? "min(460px, calc(100vw - 24px))" : 380,
           background: "#1a2530",
           borderRadius: 24,
-          padding: "40px 36px",
+          padding: isMobileLayout ? "30px 22px" : "40px 36px",
           border: "1px solid rgba(255,255,255,0.08)",
           flexShrink: 0,
           animation: "slide-in 0.45s ease",
@@ -1314,9 +1413,6 @@ export default function ProducerDemo() {
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
-        @media (max-width: 860px) {
-          .guide-panel { display: none !important; }
-        }
       `}</style>
     </div>
   );
