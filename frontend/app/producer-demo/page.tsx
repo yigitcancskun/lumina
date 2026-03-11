@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 const DEMO_AUTH_STORAGE_KEY = "lumina_demo_auth_v1";
+const MAX_ORIGINAL_IMAGE_BYTES = 30 * 1024 * 1024; // hard stop for extreme uploads
+const TARGET_UPLOAD_BYTES = 8 * 1024 * 1024; // preferred upload size after client compression
+const MAX_DIMENSION = 2000;
 
 interface Message {
   from: "user" | "bot";
@@ -43,6 +46,105 @@ function formatBotText(text: string) {
         {i < text.split("\n").length - 1 && <br />}
       </span>
     );
+  });
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024 * 1024) {
+    return `${Math.round(bytes / 1024)} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+async function loadImageFromFile(file: File): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Görsel okunamadı"));
+    };
+    img.src = url;
+  });
+}
+
+async function canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          reject(new Error("Görsel sıkıştırma başarısız"));
+          return;
+        }
+        resolve(blob);
+      },
+      "image/jpeg",
+      quality,
+    );
+  });
+}
+
+async function normalizeImageForUpload(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) {
+    throw new Error("Lütfen bir görsel dosyası seç.");
+  }
+
+  if (file.size > MAX_ORIGINAL_IMAGE_BYTES) {
+    throw new Error("Fotoğraf çok büyük. Lütfen 30 MB altında bir dosya seç.");
+  }
+
+  if (file.size <= TARGET_UPLOAD_BYTES && file.type !== "image/heic" && file.type !== "image/heif") {
+    return file;
+  }
+
+  let image: HTMLImageElement;
+  try {
+    image = await loadImageFromFile(file);
+  } catch {
+    if (file.size <= 20 * 1024 * 1024) {
+      // Some devices provide HEIC files that canvas cannot decode; backend can still handle them.
+      return file;
+    }
+    throw new Error("Fotoğraf işlenemedi ve çok büyük. Lütfen daha küçük bir fotoğraf seç.");
+  }
+  const ratio = Math.min(1, MAX_DIMENSION / Math.max(image.width, image.height));
+  const width = Math.max(1, Math.round(image.width * ratio));
+  const height = Math.max(1, Math.round(image.height * ratio));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Görsel işlenemedi.");
+  }
+
+  ctx.drawImage(image, 0, 0, width, height);
+
+  const qualitySteps = [0.86, 0.78, 0.7, 0.62, 0.55, 0.48];
+  let smallestBlob: Blob | null = null;
+  for (const quality of qualitySteps) {
+    const blob = await canvasToBlob(canvas, quality);
+    if (!smallestBlob || blob.size < smallestBlob.size) {
+      smallestBlob = blob;
+    }
+    if (blob.size <= TARGET_UPLOAD_BYTES) {
+      break;
+    }
+  }
+
+  if (!smallestBlob) {
+    throw new Error("Fotoğraf sıkıştırılamadı. Tekrar deneyin.");
+  }
+
+  const normalizedName = file.name.replace(/\.[^.]+$/, "") || "photo";
+  return new File([smallestBlob], `${normalizedName}.jpg`, {
+    type: "image/jpeg",
+    lastModified: Date.now(),
   });
 }
 
@@ -301,6 +403,8 @@ export default function ProducerDemo() {
   const [emailPreviewError, setEmailPreviewError] = useState("");
   const [photoComposer, setPhotoComposer] = useState<PhotoComposerState | null>(null);
   const [photoCaption, setPhotoCaption] = useState("");
+  const [photoError, setPhotoError] = useState("");
+  const [photoProcessing, setPhotoProcessing] = useState(false);
   const [isMobileLayout, setIsMobileLayout] = useState(false);
   const [guideDrawerOpen, setGuideDrawerOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -486,6 +590,7 @@ export default function ProducerDemo() {
     URL.revokeObjectURL(photoComposer.previewUrl);
     setPhotoComposer(null);
     setPhotoCaption("");
+    setPhotoError("");
   }
 
   async function sendToBot(text: string, imageUrl?: string) {
@@ -523,18 +628,30 @@ export default function ProducerDemo() {
   }
 
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file || loading || !started) return;
+    const rawFile = e.target.files?.[0];
+    if (!rawFile || loading || !started || photoProcessing) return;
     e.target.value = "";
 
+    setPhotoError("");
+    setPhotoProcessing(true);
     setInput("");
-    const previewUrl = URL.createObjectURL(file);
-    setPhotoComposer({ file, previewUrl });
-    setPhotoCaption("");
+
+    try {
+      const file = await normalizeImageForUpload(rawFile);
+      const previewUrl = URL.createObjectURL(file);
+      setPhotoComposer({ file, previewUrl });
+      setPhotoCaption("");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Fotoğraf işlenemedi. Tekrar dene.";
+      setPhotoError(message);
+      await addBotMessage(message);
+    } finally {
+      setPhotoProcessing(false);
+    }
   }
 
   async function sendPhotoWithCaption() {
-    if (!photoComposer || loading) return;
+    if (!photoComposer || loading || photoProcessing) return;
     if (!producerId) {
       await addBotMessage("Oturum bulunamadı. Lütfen yeniden giriş yap.");
       return;
@@ -544,8 +661,14 @@ export default function ProducerDemo() {
     if (!caption) return;
 
     const { file, previewUrl } = photoComposer;
+    if (file.size > 20 * 1024 * 1024) {
+      await addBotMessage(`Fotoğraf hâlâ çok büyük (${formatBytes(file.size)}). Lütfen farklı bir fotoğraf seç.`);
+      return;
+    }
+
     setPhotoComposer(null);
     setPhotoCaption("");
+    setPhotoError("");
     sentPreviewUrlsRef.current.push(previewUrl);
 
     // Show user payload immediately in chat
@@ -568,8 +691,9 @@ export default function ProducerDemo() {
       }
       const data = await res.json();
       await addBotMessage(data.reply);
-    } catch {
-      await addBotMessage("Fotoğraf gönderilemedi, tekrar dene.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Fotoğraf gönderilemedi, tekrar dene.";
+      await addBotMessage(message);
     } finally {
       setLoading(false);
       inputRef.current?.focus();
@@ -615,6 +739,7 @@ export default function ProducerDemo() {
     setEmailPreviewError("");
     setPhotoComposer(null);
     setPhotoCaption("");
+    setPhotoError("");
     setBootstrapping(false);
   }
 
@@ -1048,11 +1173,16 @@ export default function ProducerDemo() {
                   onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(0,168,132,0.5)")}
                   onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
                 />
+                {photoError && (
+                  <p style={{ margin: 0, color: "#ff8a8a", fontSize: 12, lineHeight: 1.5 }}>
+                    {photoError}
+                  </p>
+                )}
 
                 <div style={{ display: "flex", gap: "8px" }}>
                   <button
                     onClick={closePhotoComposer}
-                    disabled={loading}
+                    disabled={loading || photoProcessing}
                     style={{
                       flex: 1,
                       padding: "10px 12px",
@@ -1070,7 +1200,7 @@ export default function ProducerDemo() {
                   </button>
                   <button
                     onClick={sendPhotoWithCaption}
-                    disabled={loading || !photoCaption.trim()}
+                    disabled={loading || photoProcessing || !photoCaption.trim()}
                     style={{
                       flex: 1,
                       padding: "10px 12px",
@@ -1080,11 +1210,11 @@ export default function ProducerDemo() {
                       color: "#fff",
                       fontSize: "13px",
                       fontWeight: 700,
-                      cursor: loading || !photoCaption.trim() ? "not-allowed" : "pointer",
+                      cursor: loading || photoProcessing || !photoCaption.trim() ? "not-allowed" : "pointer",
                       fontFamily: "'Segoe UI', sans-serif",
                     }}
                   >
-                    {loading ? "Gönderiliyor..." : "Gönder"}
+                    {loading ? "Gönderiliyor..." : photoProcessing ? "Hazırlanıyor..." : "Gönder"}
                   </button>
                 </div>
               </div>
@@ -1118,14 +1248,14 @@ export default function ProducerDemo() {
             {/* Camera button */}
             <button
               onClick={() => fileInputRef.current?.click()}
-              disabled={!started || loading || !!photoComposer}
+              disabled={!started || loading || !!photoComposer || photoProcessing}
               title="Fotoğraf gönder"
               style={{
                 width: 44, height: 44, borderRadius: "50%",
                 background: "transparent",
-                border: "none", cursor: started && !loading && !photoComposer ? "pointer" : "default",
+                border: "none", cursor: started && !loading && !photoComposer && !photoProcessing ? "pointer" : "default",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                flexShrink: 0, opacity: started && !loading && !photoComposer ? 1 : 0.4,
+                flexShrink: 0, opacity: started && !loading && !photoComposer && !photoProcessing ? 1 : 0.4,
                 transition: "opacity 0.2s",
               }}
             >
@@ -1154,6 +1284,11 @@ export default function ProducerDemo() {
                 fontFamily: "'Segoe UI', sans-serif",
               }}
             />
+            {photoProcessing && (
+              <span style={{ color: "#9db2bf", fontSize: 11, whiteSpace: "nowrap" }}>
+                Fotoğraf hazırlanıyor...
+              </span>
+            )}
             <button
               onClick={send}
               disabled={!started || loading || !input.trim()}

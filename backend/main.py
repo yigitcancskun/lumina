@@ -23,13 +23,29 @@ from slowapi.util import get_remote_address
 from starlette.middleware.base import BaseHTTPMiddleware
 
 # ── Upload validation constants ──
-_ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
-_IMAGE_MAGIC: list[tuple[bytes, str]] = [
-    (b"\xff\xd8\xff", "jpg"),           # JPEG
-    (b"\x89PNG\r\n\x1a\n", "png"),      # PNG
-    (b"RIFF", "webp"),                  # WebP (4-byte prefix; further check in handler)
-]
-_MAX_UPLOAD_BYTES = 10 * 1024 * 1024   # 10 MB
+_ALLOWED_IMAGE_TYPES = {
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/webp",
+    "image/heic",
+    "image/heif",
+}
+_MAX_UPLOAD_BYTES = 20 * 1024 * 1024   # 20 MB
+_HEIF_BRANDS = {b"heic", b"heix", b"hevc", b"hevx", b"mif1", b"msf1"}
+
+
+def _detect_image_extension(contents: bytes) -> str | None:
+    if contents.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    if contents.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if len(contents) >= 12 and contents.startswith(b"RIFF") and contents[8:12] == b"WEBP":
+        return "webp"
+    # HEIC / HEIF files are ISO-BMFF; "ftyp" appears at bytes 4-8 and brand at 8-12
+    if len(contents) >= 12 and contents[4:8] == b"ftyp" and contents[8:12] in _HEIF_BRANDS:
+        return "heic"
+    return None
 
 load_dotenv()
 
@@ -418,22 +434,19 @@ async def demo_chat_photo(
 
     # Validate content-type header (first line of defence)
     if file.content_type not in _ALLOWED_IMAGE_TYPES:
-        raise HTTPException(status_code=415, detail="Unsupported file type. Only JPEG, PNG, and WebP are allowed.")
+        raise HTTPException(
+            status_code=415,
+            detail="Unsupported file type. Only JPEG, PNG, WebP, HEIC, and HEIF are allowed.",
+        )
 
-    # Read with size cap — reject anything over 10 MB
+    # Read with size cap — reject anything over 20 MB
     contents = await file.read(_MAX_UPLOAD_BYTES + 1)
     if len(contents) > _MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="File too large. Maximum size is 10 MB.")
+        raise HTTPException(status_code=413, detail="File too large. Maximum size is 20 MB.")
 
-    # Validate magic bytes (content-type can be spoofed)
-    ext = "jpg"
-    matched = False
-    for magic, detected_ext in _IMAGE_MAGIC:
-        if contents[:len(magic)] == magic:
-            ext = detected_ext
-            matched = True
-            break
-    if not matched:
+    # Validate file signature (content-type can be spoofed)
+    ext = _detect_image_extension(contents)
+    if not ext:
         raise HTTPException(status_code=415, detail="File content does not match an allowed image format.")
 
     safe_producer_id = re.sub(r"[^a-zA-Z0-9_-]", "", producer_id)
