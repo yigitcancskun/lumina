@@ -136,6 +136,7 @@ app.add_middleware(SecurityHeadersMiddleware)
 _CORS_ORIGINS = [
     "http://localhost:1881",
     "http://127.0.0.1:1881",
+    "https://lumina-umber-xi.vercel.app",
 ]
 # Allow ngrok tunnels in dev (TWILIO_SKIP_VALIDATION=true implies dev mode)
 if os.getenv("TWILIO_SKIP_VALIDATION", "false").lower() == "true":
