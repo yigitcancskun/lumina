@@ -478,11 +478,6 @@ export default function ProducerDemo() {
           border: "1px solid rgba(255,255,255,0.08)",
           textAlign: "center",
         }}>
-          {/* Logo row */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, marginBottom: 32 }}>
-            <img src="/Lumina.png" alt="Lumina" style={{ width: 40, height: 40, borderRadius: 10, objectFit: "contain" }} />
-            <span style={{ fontSize: 26, fontWeight: 600, color: "#fff", letterSpacing: "0.02em" }}>lumina.</span>
-          </div>
           <h2 style={{ color: "#fff", fontSize: 22, fontWeight: 600, margin: "0 0 10px" }}>
             Lumina AI Demo
           </h2>
