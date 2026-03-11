@@ -95,7 +95,12 @@ export default function LandingPage() {
             <img
               src="/Lumina.png"
               alt="Lumina"
-              style={{ width: 44, height: 44, borderRadius: 10, objectFit: "contain" }}
+              style={{
+                width: "clamp(140px, 18vw, 220px)",
+                height: "auto",
+                objectFit: "contain",
+                display: "block",
+              }}
             />
             <span
               style={{
