@@ -162,13 +162,15 @@ app.include_router(whatsapp_router)
 # ── Demo Chat (WhatsApp simulator) ──
 
 _DEMO_PHONE = "demo_session"
-_DEMO_WELCOME = (
-    "Merhaba Elif Korkmaz! Ben Lumina AI, senin dijital asistanın.\n\n"
-    "Sana nasıl yardımcı olabilirim?\n\n"
-    "1. *\"Yeni siparişim var mı?\"* -> sipariş kontrol\n"
-    "2. *\"Yeni ürün\"* -> yeni ürün paylaşmaya başla\n"
-    "3. *\"Destek\"* -> bize ulaş"
-)
+def _demo_welcome(name: str = "") -> str:
+    greeting = f"Merhaba {name}! " if name else "Merhaba! "
+    return (
+        f"{greeting}Ben Lumina AI, senin dijital asistanın.\n\n"
+        "Sana nasıl yardımcı olabilirim?\n\n"
+        "1. *\"Yeni siparişim var mı?\"* -> sipariş kontrol\n"
+        "2. *\"Yeni ürün\"* -> yeni ürün paylaşmaya başla\n"
+        "3. *\"Destek\"* -> bize ulaş"
+    )
 
 
 class DemoChatRequest(BaseModel):
@@ -176,9 +178,9 @@ class DemoChatRequest(BaseModel):
 
 
 @app.get("/demo/chat/start")
-async def demo_chat_start():
+async def demo_chat_start(name: str = ""):
     """Return the initial bot greeting for the demo simulator."""
-    return {"reply": _DEMO_WELCOME}
+    return {"reply": _demo_welcome(name)}
 
 
 @app.post("/demo/chat")

@@ -73,15 +73,17 @@ function EmailView({
   buyerName,
   buyerEmail,
   previewData,
+  visitorName,
   onCTA,
 }: {
   buyerName: string;
   buyerEmail: string;
   previewData: EmailPreviewData | null;
+  visitorName: string;
   onCTA: () => void;
 }) {
   const productName = previewData?.productName || "özel ürününüz";
-  const producerName = previewData?.producerName || "Elif Korkmaz";
+  const producerName = previewData?.producerName || visitorName || "Üretici";
   const summaryText = previewData?.summary || "Üretim hikayesi hazırlanıyor.";
   const excerptText = previewData?.excerpt || "Hikaye alıntısı yakında burada görünecek.";
   const emotionTags = previewData?.emotions?.length ? previewData.emotions : ["sabır", "tutku", "huzur"];
@@ -271,6 +273,8 @@ function EmailView({
 
 /* ── Main Component ── */
 export default function ProducerDemo() {
+  const [visitorName, setVisitorName] = useState("");
+  const [nameInput, setNameInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -314,9 +318,10 @@ export default function ProducerDemo() {
     });
   }
 
-  useEffect(() => {
+  function startChat(name: string) {
+    setVisitorName(name);
     setTyping(true);
-    fetch(`${API}/demo/chat/start`)
+    fetch(`${API}/demo/chat/start?name=${encodeURIComponent(name)}`)
       .then((r) => r.json())
       .then(async (d) => {
         await new Promise((r) => setTimeout(r, 1200));
@@ -328,7 +333,9 @@ export default function ProducerDemo() {
         setTyping(false);
         setMessages([{ from: "bot", text: "Bağlantı kurulamadı. Backend çalışıyor mu?" }]);
       });
-  }, []);
+  }
+
+  useEffect(() => {}, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -450,6 +457,78 @@ export default function ProducerDemo() {
     }
   }
 
+  // Name entry screen
+  if (!visitorName) {
+    return (
+      <div style={{
+        minHeight: "100vh",
+        background: "#111b21",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontFamily: "'Segoe UI', sans-serif",
+        padding: "24px",
+      }}>
+        <div style={{
+          background: "#1c1c1e",
+          borderRadius: 20,
+          padding: "40px 36px",
+          width: "min(400px, 100%)",
+          boxShadow: "0 40px 100px rgba(0,0,0,0.8)",
+          border: "1px solid rgba(255,255,255,0.08)",
+          textAlign: "center",
+        }}>
+          <img src="/Lumina.png" alt="Lumina" style={{ width: 52, height: 52, borderRadius: 13, marginBottom: 20 }} />
+          <h2 style={{ color: "#fff", fontSize: 20, fontWeight: 600, margin: "0 0 8px" }}>
+            Lumina AI Demo
+          </h2>
+          <p style={{ color: "#8e8e93", fontSize: 14, margin: "0 0 28px" }}>
+            Sizi nasıl karşılayalım?
+          </p>
+          <form onSubmit={(e) => { e.preventDefault(); if (nameInput.trim()) startChat(nameInput.trim()); }}>
+            <input
+              autoFocus
+              type="text"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              placeholder="Adınızı yazın..."
+              style={{
+                width: "100%",
+                padding: "14px 18px",
+                borderRadius: 12,
+                border: "1px solid rgba(255,255,255,0.1)",
+                background: "rgba(255,255,255,0.06)",
+                color: "#fff",
+                fontSize: 15,
+                outline: "none",
+                boxSizing: "border-box",
+                marginBottom: 16,
+              }}
+            />
+            <button
+              type="submit"
+              disabled={!nameInput.trim()}
+              style={{
+                width: "100%",
+                padding: "14px",
+                borderRadius: 9999,
+                border: "none",
+                background: nameInput.trim() ? "#b48c50" : "#3a3a3c",
+                color: "#fff",
+                fontSize: 15,
+                fontWeight: 600,
+                cursor: nameInput.trim() ? "pointer" : "default",
+                transition: "background 0.2s",
+              }}
+            >
+              Demoya Başla
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   // Email phase — full screen takeover
   if (phase === "email") {
     return (
@@ -457,7 +536,8 @@ export default function ProducerDemo() {
         buyerName={buyerName}
         buyerEmail={buyerEmail}
         previewData={emailPreviewData}
-        onCTA={() => router.push("/journal/elif_korkmaz")}
+        visitorName={visitorName}
+        onCTA={() => router.push("/journal/demo")}
       />
     );
   }
