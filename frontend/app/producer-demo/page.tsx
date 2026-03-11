@@ -471,18 +471,22 @@ export default function ProducerDemo() {
       }}>
         <div style={{
           background: "#1c1c1e",
-          borderRadius: 20,
-          padding: "40px 36px",
-          width: "min(400px, 100%)",
+          borderRadius: 24,
+          padding: "52px 44px 44px",
+          width: "min(460px, 100%)",
           boxShadow: "0 40px 100px rgba(0,0,0,0.8)",
           border: "1px solid rgba(255,255,255,0.08)",
           textAlign: "center",
         }}>
-          <img src="/Lumina.png" alt="Lumina" style={{ width: 52, height: 52, borderRadius: 13, marginBottom: 20 }} />
-          <h2 style={{ color: "#fff", fontSize: 20, fontWeight: 600, margin: "0 0 8px" }}>
+          {/* Logo row */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, marginBottom: 32 }}>
+            <img src="/Lumina.png" alt="Lumina" style={{ width: 40, height: 40, borderRadius: 10, objectFit: "contain" }} />
+            <span style={{ fontSize: 26, fontWeight: 600, color: "#fff", letterSpacing: "0.02em" }}>lumina.</span>
+          </div>
+          <h2 style={{ color: "#fff", fontSize: 22, fontWeight: 600, margin: "0 0 10px" }}>
             Lumina AI Demo
           </h2>
-          <p style={{ color: "#8e8e93", fontSize: 14, margin: "0 0 28px" }}>
+          <p style={{ color: "#8e8e93", fontSize: 15, margin: "0 0 32px", lineHeight: 1.5 }}>
             Sizi nasıl karşılayalım?
           </p>
           <form onSubmit={(e) => { e.preventDefault(); if (nameInput.trim()) startChat(nameInput.trim()); }}>
