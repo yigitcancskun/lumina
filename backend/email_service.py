@@ -93,6 +93,32 @@ def _build_email_html(buyer_name: str, producer_name: str, product_name: str, st
 </html>"""
 
 
+async def send_bug_report_email(description: str, page: str = "", reporter: str = "") -> str:
+    """Send a bug report to the admin email."""
+    from_label = f"<b>{reporter}</b>" if reporter else "Anonim"
+    page_label = f"<br><b>Sayfa:</b> {page}" if page else ""
+    html = f"""<!DOCTYPE html>
+<html><body style="font-family:sans-serif;background:#f5f5f5;padding:32px;">
+<div style="max-width:520px;margin:0 auto;background:#fff;border-radius:12px;padding:32px;border:1px solid #e0e0e0;">
+  <h2 style="margin:0 0 16px;color:#1a1614;">🐛 Hata Bildirimi — Lumina</h2>
+  <p><b>Gönderen:</b> {from_label}{page_label}</p>
+  <hr style="border:none;border-top:1px solid #eee;margin:16px 0;">
+  <p style="white-space:pre-wrap;color:#333;">{description}</p>
+</div>
+</body></html>"""
+
+    def _send():
+        return resend.Emails.send({
+            "from": FROM_EMAIL,
+            "to": ["yigitcancskun@gmail.com"],
+            "subject": "🐛 Lumina Hata Bildirimi",
+            "html": html,
+        })
+
+    result = await asyncio.to_thread(_send)
+    return result.get("id", "")
+
+
 async def send_buyer_story_email(
     buyer_email: str,
     buyer_name: str,

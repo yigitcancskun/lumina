@@ -621,6 +621,23 @@ async def get_story(token: str):
 
 # ── Seed (dev only) ──
 
+class BugReportRequest(BaseModel):
+    description: str
+    page: str = ""
+    reporter: str = ""
+
+
+@app.post("/report-bug")
+@limiter.limit("5/minute")
+async def report_bug(request: Request, body: BugReportRequest):
+    """Send a bug report email to the admin."""
+    from email_service import send_bug_report_email  # noqa: E402
+    if not body.description.strip():
+        raise HTTPException(status_code=400, detail="Açıklama boş olamaz")
+    await send_bug_report_email(body.description.strip(), body.page, body.reporter)
+    return {"ok": True}
+
+
 @app.post("/seed")
 @limiter.limit("2/minute")
 async def seed_endpoint(request: Request, key: str = ""):

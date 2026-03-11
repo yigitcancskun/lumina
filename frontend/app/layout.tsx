@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit, Inter, Poppins, Rajdhani, Press_Start_2P } from "next/font/google";
 import "./globals.css";
+import BugReportButton from "./components/BugReportButton";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -53,6 +54,7 @@ export default function RootLayout({
         className={`${outfit.variable} ${inter.variable} ${poppins.variable} ${rajdhani.variable} ${pressStart2P.variable}`}
       >
         {children}
+        <BugReportButton />
       </body>
     </html>
   );
