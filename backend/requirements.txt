@@ -6,3 +6,8 @@ langchain-community
 chromadb
 python-dotenv
 pydantic
+twilio
+httpx
+openai
+python-multipart
+slowapi

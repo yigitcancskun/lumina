@@ -3,11 +3,16 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { ArrowLeft, Sparkles, BookOpen } from "lucide-react";
 import { generateStory } from "../../../lib/api";
 
 const heading: React.CSSProperties = { fontFamily: "var(--font-poppins), 'Poppins', sans-serif" };
 const body: React.CSSProperties = { fontFamily: "var(--font-inter), 'Inter', system-ui, sans-serif" };
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
 
 export default function NewEntryPage() {
   const params = useParams();
@@ -17,7 +22,10 @@ export default function NewEntryPage() {
   const [note, setNote] = useState("");
   const [productName, setProductName] = useState("");
   const [day, setDay] = useState("");
+  const [challenge, setChallenge] = useState("");
+  const [challengeImpact, setChallengeImpact] = useState("");
   const [generatedStory, setGeneratedStory] = useState<string | null>(null);
+  const [emotions, setEmotions] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,10 +43,13 @@ export default function NewEntryPage() {
         artisan_id: producerId,
         product_name: productName.trim(),
         day: day ? parseInt(day, 10) : null,
+        challenge: challenge.trim(),
+        challenge_impact: challengeImpact.trim(),
       });
       setGeneratedStory(result.story);
-    } catch (err: any) {
-      setError(err.message || "Hikaye oluşturulurken hata oluştu.");
+      setEmotions(result.emotions ?? []);
+    } catch (error: unknown) {
+      setError(getErrorMessage(error, "Hikaye oluşturulurken hata oluştu."));
     } finally {
       setLoading(false);
     }
@@ -53,13 +64,13 @@ export default function NewEntryPage() {
         display: "flex", alignItems: "center", justifyContent: "space-between",
         background: "rgba(240,235,227,0.85)", backdropFilter: "blur(12px)",
       }}>
-        <a href={`/journal/${producerId}`} style={{ display: "flex", alignItems: "center", gap: "8px", color: "#1a1a1a88", textDecoration: "none" }}>
+        <Link href={`/journal/${producerId}`} style={{ display: "flex", alignItems: "center", gap: "8px", color: "#1a1a1a88", textDecoration: "none" }}>
           <ArrowLeft size={18} />
           <span style={{ fontSize: "14px", fontWeight: 500, ...body }}>Günlüğe Dön</span>
-        </a>
-        <a href="/" style={{ position: "absolute", left: "50%", transform: "translateX(-50%)" }}>
-          <img src="/madeforyouyazililogo.png" alt="Made For You" height={36} style={{ objectFit: "contain" }} />
-        </a>
+        </Link>
+        <Link href="/" style={{ position: "absolute", left: "50%", transform: "translateX(-50%)" }}>
+          <img src="/Lumina.png" alt="Lumina" height={36} style={{ objectFit: "contain" }} />
+        </Link>
         <span className="journal-mvp-badge">
           MVP
         </span>
@@ -132,7 +143,7 @@ export default function NewEntryPage() {
                   type="text"
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
-                  placeholder="Mor Menekşe Sendromu"
+                  placeholder="Mor Menekşe Enerjisi"
                   style={{
                     width: "100%",
                     padding: "12px 16px",
@@ -167,6 +178,74 @@ export default function NewEntryPage() {
                     outline: "none",
                     ...body,
                   }}
+                />
+              </div>
+            </div>
+
+            {/* ── Challenge / Pain section ── */}
+            <div style={{
+              borderTop: "1px solid rgba(26,22,20,0.06)",
+              paddingTop: "24px",
+              display: "flex", flexDirection: "column", gap: "16px",
+            }}>
+              <span style={{
+                fontSize: "11px", fontWeight: 500, letterSpacing: "0.25em",
+                textTransform: "uppercase", color: "rgba(180,140,80,0.6)", ...body,
+              }}>
+                Zorluklar (opsiyonel)
+              </span>
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: "#1a1a1a88", marginBottom: "8px", ...body }}>
+                  Bu adımda karşılaştığın en büyük zorluk neydi?
+                </label>
+                <textarea
+                  value={challenge}
+                  onChange={(e) => setChallenge(e.target.value)}
+                  placeholder="Taşları yerleştirirken kırılganlıkları yüzünden çok zorlandım..."
+                  rows={3}
+                  style={{
+                    width: "100%",
+                    padding: "14px 16px",
+                    borderRadius: "12px",
+                    border: "1px solid rgba(26,22,20,0.1)",
+                    background: "#faf7f2",
+                    fontSize: "14px",
+                    lineHeight: 1.7,
+                    color: "#1a1614",
+                    resize: "vertical",
+                    outline: "none",
+                    transition: "border-color 0.2s",
+                    ...body,
+                  }}
+                  onFocus={(e) => e.currentTarget.style.borderColor = "rgba(180,140,80,0.4)"}
+                  onBlur={(e) => e.currentTarget.style.borderColor = "rgba(26,22,20,0.1)"}
+                />
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 500, color: "#1a1a1a88", marginBottom: "8px", ...body }}>
+                  Bu zorluk seni nasıl etkiledi?
+                </label>
+                <textarea
+                  value={challengeImpact}
+                  onChange={(e) => setChallengeImpact(e.target.value)}
+                  placeholder="Saatlerce uğraştım ama sonunda başardığımda çok mutlu oldum..."
+                  rows={2}
+                  style={{
+                    width: "100%",
+                    padding: "14px 16px",
+                    borderRadius: "12px",
+                    border: "1px solid rgba(26,22,20,0.1)",
+                    background: "#faf7f2",
+                    fontSize: "14px",
+                    lineHeight: 1.7,
+                    color: "#1a1614",
+                    resize: "vertical",
+                    outline: "none",
+                    transition: "border-color 0.2s",
+                    ...body,
+                  }}
+                  onFocus={(e) => e.currentTarget.style.borderColor = "rgba(180,140,80,0.4)"}
+                  onBlur={(e) => e.currentTarget.style.borderColor = "rgba(26,22,20,0.1)"}
                 />
               </div>
             </div>
@@ -226,6 +305,22 @@ export default function NewEntryPage() {
               <p style={{ fontSize: "16px", lineHeight: 1.85, color: "#1a1614", fontStyle: "italic", ...body }}>
                 {generatedStory}
               </p>
+              {emotions.length > 0 && (
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "16px" }}>
+                  {emotions.map((em) => (
+                    <span key={em} style={{
+                      fontSize: "12px", fontWeight: 600, letterSpacing: "0.04em",
+                      padding: "5px 14px", borderRadius: "9999px",
+                      color: "rgba(180,140,80,0.9)",
+                      backgroundColor: "rgba(180,140,80,0.1)",
+                      border: "1px solid rgba(180,140,80,0.2)",
+                      ...body,
+                    }}>
+                      {em}
+                    </span>
+                  ))}
+                </div>
+              )}
               <div style={{ borderTop: "1px solid rgba(26,22,20,0.06)", marginTop: "24px", paddingTop: "20px", display: "flex", justifyContent: "center" }}>
                 <button
                   onClick={() => router.push(`/journal/${producerId}`)}

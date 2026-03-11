@@ -5,7 +5,11 @@ import type {
   StoryResponse,
 } from "../types/journal";
 
-const API_BASE = "http://localhost:8000";
+const envApiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+const API_BASE = (envApiBase && envApiBase.length > 0
+  ? envApiBase
+  : "http://localhost:8000"
+).replace(/\/+$/, "");
 
 export async function fetchProducer(producerId: string): Promise<BackendProducer> {
   const res = await fetch(`${API_BASE}/producers/${producerId}`);

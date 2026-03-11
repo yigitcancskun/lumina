@@ -29,8 +29,8 @@ ARTISAN_PROFILES = [
                 "story": "En sevdiğim an geldi — detaylar. Bir kolyenin ruhu, büyük hareketlerde değil, küçük dokunuşlarda gizlidir. Bugün her milimetreye ayrı bir özen gösterdim. İşte tam da bu küçük farklar, bir zanaatı sanata dönüştürüyor.",
             },
             {
-                "note": "Ve işte karşınızda — Mor Menekşe Sendromu. Son halini gördüğümde her seferinde aynı duyguyu yaşıyorum: gurur, heyecan ve biraz da hüzün. Çünkü artık benden ayrılma vakti.",
-                "story": "İşte karşınızda — Mor Menekşe Sendromu, tamamlandı. Her seferinde aynı duyguyu yaşıyorum: gurur, heyecan ve biraz hüzün. Çünkü bu parça artık benim ellerimden ayrılıp sizin hikayenizin bir parçası olacak. Ona iyi bakın.",
+                "note": "Ve işte karşınızda — Mor Menekşe Enerjisi. Son halini gördüğümde her seferinde aynı duyguyu yaşıyorum: gurur, heyecan ve biraz da hüzün. Çünkü artık benden ayrılma vakti.",
+                "story": "İşte karşınızda — Mor Menekşe Enerjisi, tamamlandı. Her seferinde aynı duyguyu yaşıyorum: gurur, heyecan ve biraz hüzün. Çünkü bu parça artık benim ellerimden ayrılıp sizin hikayenizin bir parçası olacak. Ona iyi bakın.",
             },
             {
                 "note": "Yeni sipariş geldi, bu sefer gümüş tel kullanacağım. Müşteri mavi taş istemiş ama ben turkuaz önereyim diye düşünüyorum.",

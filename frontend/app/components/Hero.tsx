@@ -138,8 +138,27 @@ export default function Hero() {
                     textShadow: "0 4px 16px rgba(0,0,0,0.8)",
                     fontFamily: "var(--font-poppins), 'Poppins', sans-serif",
                 }}>
-                    Hikayeni görmek için kaydır.
+                    Üreten kadının hikayesini keşfet.
                 </h1>
+                <div style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: 8,
+                    animation: "scroll-bounce 2s ease-in-out infinite",
+                }}>
+                    <span style={{
+                        fontSize: "13px",
+                        color: "rgba(255,255,255,0.4)",
+                        fontFamily: "var(--font-poppins), 'Poppins', sans-serif",
+                        letterSpacing: "0.1em",
+                    }}>
+                        aşağı kaydır
+                    </span>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 5v14M5 12l7 7 7-7" />
+                    </svg>
+                </div>
             </section>
         </>
     );

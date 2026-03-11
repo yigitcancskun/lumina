@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { ArrowLeft, Plus } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { fetchProducer, fetchJournalEntries } from "../../lib/api";
 import { transformToJournalData } from "../../lib/transformJournal";
 import type { JournalData } from "../../types/journal";
@@ -13,6 +14,10 @@ const JournalBook = dynamic(() => import("../../components/JournalBook"), { ssr:
 
 const heading: React.CSSProperties = { fontFamily: "var(--font-poppins), 'Poppins', sans-serif" };
 const body: React.CSSProperties = { fontFamily: "var(--font-inter), 'Inter', system-ui, sans-serif" };
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -25,7 +30,6 @@ const fadeUp = {
 
 export default function ProducerJournalPage() {
   const params = useParams();
-  const router = useRouter();
   const producerId = params.producerId as string;
 
   const [data, setData] = useState<JournalData | null>(null);
@@ -49,8 +53,8 @@ export default function ProducerJournalPage() {
         return;
       }
       setData(transformToJournalData(producer, entries));
-    } catch (err: any) {
-      setError(err.message || "Veri yüklenirken hata oluştu.");
+    } catch (error: unknown) {
+      setError(getErrorMessage(error, "Veri yüklenirken hata oluştu."));
     } finally {
       setLoading(false);
     }
@@ -67,32 +71,14 @@ export default function ProducerJournalPage() {
         display: "flex", alignItems: "center", justifyContent: "space-between",
         background: "rgba(240,235,227,0.85)", backdropFilter: "blur(12px)",
       }}>
-        <a href="/journal" style={{ display: "flex", alignItems: "center", gap: "8px", color: "#1a1a1a88", textDecoration: "none" }}>
+        <Link href="/journal" style={{ display: "flex", alignItems: "center", gap: "8px", color: "#1a1a1a88", textDecoration: "none" }}>
           <ArrowLeft size={18} />
           <span style={{ fontSize: "14px", fontWeight: 500, ...body }}>Günlükler</span>
-        </a>
-        <a href="/" style={{ position: "absolute", left: "50%", transform: "translateX(-50%)" }}>
-          <img src="/madeforyouyazililogo.png" alt="Made For You" height={36} style={{ objectFit: "contain" }} />
-        </a>
-        <button
-          onClick={() => router.push(`/journal/${producerId}/new`)}
-          style={{
-            display: "flex", alignItems: "center", gap: "6px",
-            background: "transparent",
-            border: "1px solid rgba(180,140,80,0.3)",
-            borderRadius: "9999px",
-            padding: "8px 20px",
-            fontSize: "13px",
-            fontWeight: 500,
-            color: "rgba(180,140,80,0.7)",
-            cursor: "pointer",
-            transition: "all 0.2s",
-            ...body,
-          }}
-        >
-          <Plus size={14} />
-          Yeni Girdi
-        </button>
+        </Link>
+        <Link href="/" style={{ position: "absolute", left: "50%", transform: "translateX(-50%)" }}>
+          <img src="/Lumina.png" alt="Lumina" height={36} style={{ objectFit: "contain" }} />
+        </Link>
+        <div style={{ width: "100px" }} />
       </nav>
 
       {/* ── Hero Header ── */}
@@ -119,7 +105,7 @@ export default function ProducerJournalPage() {
               lineHeight: 1.1, marginBottom: "24px", ...heading,
             }}
           >
-            {producerName || "Yapım Günlüğü"}
+            {data?.productName || producerName || "Yapım Günlüğü"}
           </motion.h1>
 
           <motion.p
@@ -151,36 +137,20 @@ export default function ProducerJournalPage() {
           {error && (
             <div style={{ textAlign: "center", padding: "80px 0" }}>
               <p style={{ fontSize: "16px", color: "#c0392b", marginBottom: "20px", ...body }}>{error}</p>
-              <a href="/journal" style={{
+              <Link href="/journal" style={{
                 fontSize: "14px", color: "rgba(180,140,80,0.7)",
                 textDecoration: "underline", ...body,
               }}>
                 Günlüklere Dön
-              </a>
+              </Link>
             </div>
           )}
 
           {empty && (
             <div style={{ textAlign: "center", padding: "80px 0" }}>
-              <p style={{ fontSize: "16px", color: "#1a1a1a66", marginBottom: "20px", ...body }}>
+              <p style={{ fontSize: "16px", color: "#1a1a1a66", ...body }}>
                 Bu üretici için henüz günlük girdisi yok.
               </p>
-              <button
-                onClick={() => router.push(`/journal/${producerId}/new`)}
-                style={{
-                  background: "transparent",
-                  border: "1px solid rgba(180,140,80,0.3)",
-                  borderRadius: "9999px",
-                  padding: "12px 28px",
-                  fontSize: "14px",
-                  fontWeight: 500,
-                  color: "rgba(180,140,80,0.7)",
-                  cursor: "pointer",
-                  ...body,
-                }}
-              >
-                İlk Girdiyi Ekle
-              </button>
             </div>
           )}
 
@@ -194,7 +164,7 @@ export default function ProducerJournalPage() {
         borderTop: "1px solid #1a1a1a10",
       }}>
         <p style={{ fontSize: "13px", color: "#1a1a1a44", ...body }}>
-          Made For You · Her ürünün bir hikayesi var.
+          Lumina · Her ürünün bir hikayesi var.
         </p>
       </section>
     </div>

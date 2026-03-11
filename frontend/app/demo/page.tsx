@@ -1,6 +1,7 @@
 "use client";
 
 import Hero from "../components/Hero";
+import Link from "next/link";
 
 const poppins: React.CSSProperties = {
   fontFamily: "var(--font-poppins), 'Poppins', sans-serif",
@@ -21,7 +22,7 @@ export default function DemoPage() {
             fontSize: "clamp(32px, 5vw, 48px)", fontWeight: 500, color: "#fff",
             marginBottom: 24, textShadow: "0 2px 10px rgba(0,0,0,0.8)", ...poppins,
           }}>
-            Onun elleri yaptı. Senin eline geçene kadar.
+            Bir kadının yaşanmışlıklarından, senin kalbine.
           </h2>
         </div>
       </section>
@@ -35,7 +36,7 @@ export default function DemoPage() {
             fontSize: "clamp(32px, 5vw, 48px)", fontWeight: 500, color: "#fff",
             marginBottom: 24, textShadow: "0 2px 10px rgba(0,0,0,0.8)", ...poppins,
           }}>
-            Yapım günlüğünü gör, hikayeye ortak ol.
+            Verilen her emekte vazgeçmeyen bir kadının izi var.
           </h2>
         </div>
       </section>
@@ -48,18 +49,18 @@ export default function DemoPage() {
         padding: "0 24px", gap: 40,
       }}>
         <h2 style={{
-          fontSize: "clamp(40px, 6vw, 72px)", fontWeight: 600,
+          fontSize: "clamp(32px, 5vw, 48px)", fontWeight: 500,
           color: "#fff", textAlign: "center", lineHeight: 1.1,
-          maxWidth: 768, textShadow: "0 4px 16px rgba(0,0,0,0.8)", ...poppins,
+          maxWidth: 768, textShadow: "0 2px 10px rgba(0,0,0,0.8)", ...poppins,
         }}>
-          Hikayeni keşfetmeye başla.
+          Üretene dokun, hikayeyi hisset.
         </h2>
-        <a
-          href="/onboarding"
+        <Link
+          href="/journal/elif_korkmaz"
           style={{
             display: "inline-flex", alignItems: "center", justifyContent: "center",
             width: 480, maxWidth: "90vw", height: 70,
-            fontSize: "clamp(20px, 3vw, 30px)", fontWeight: 500,
+            fontSize: "clamp(16px, 2vw, 22px)", fontWeight: 500,
             borderRadius: "9999px", background: "#fff", color: "#000",
             boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
             transition: "transform 0.3s", ...poppins,
@@ -67,8 +68,8 @@ export default function DemoPage() {
           onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.05)")}
           onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
         >
-          hikayeye atılmaya hazır mısın?
-        </a>
+          Emeğin özünü keşfet.
+        </Link>
       </section>
     </main>
   );

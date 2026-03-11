@@ -38,6 +38,9 @@ frontend/next-env.d.ts
 backend/*.db
 backend/chroma_db/
 
+# User uploads (WhatsApp photos etc.)
+backend/uploads/
+
 # Python
 backend/__pycache__/
 backend/**/__pycache__/

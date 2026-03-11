@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Outfit, Inter, Poppins, Rajdhani } from "next/font/google";
+import { Outfit, Inter, Poppins, Rajdhani, Press_Start_2P } from "next/font/google";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -26,13 +26,19 @@ const rajdhani = Rajdhani({
   weight: ["300", "400", "500", "600", "700"],
 });
 
+const pressStart2P = Press_Start_2P({
+  variable: "--font-press-start-2p",
+  subsets: ["latin"],
+  weight: ["400"],
+});
+
 export const metadata: Metadata = {
-  title: "Made For You — Handcrafted by Turkish Artisans",
+  title: "Lumina — Handcrafted by Turkish Artisans",
   description:
     "Connecting talented women artisans from Turkey with the world. Every piece tells a story, made just for you.",
   icons: {
-    icon: "/madeforyouyazililogo.png",
-    apple: "/madeforyouyazililogo.png",
+    icon: "/Lumina.png",
+    apple: "/Lumina.png",
   },
 };
 
@@ -44,7 +50,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${outfit.variable} ${inter.variable} ${poppins.variable} ${rajdhani.variable}`}
+        className={`${outfit.variable} ${inter.variable} ${poppins.variable} ${rajdhani.variable} ${pressStart2P.variable}`}
       >
         {children}
       </body>

@@ -21,6 +21,10 @@ export interface BackendJournalEntry {
   day: number | null;
   raw_note: string;
   generated_story: string;
+  emotions: string[];
+  challenge: string;
+  challenge_impact: string;
+  photo_path: string;
   created_at: string | null;
 }
 
@@ -31,6 +35,9 @@ export interface DiaryEntry {
   image: string;
   note: string;
   story: string;
+  emotions: string[];
+  challenge: string;
+  challengeImpact: string;
 }
 
 export interface JournalData {
@@ -51,8 +58,11 @@ export interface StoryRequest {
   artisan_id: string;
   product_name: string;
   day: number | null;
+  challenge: string;
+  challenge_impact: string;
 }
 
 export interface StoryResponse {
   story: string;
+  emotions: string[];
 }

@@ -4,6 +4,7 @@ Uses SQLAlchemy ORM with synchronous engine (SQLite is local, async not needed).
 """
 
 import json
+import secrets
 import uuid
 from datetime import datetime, timezone
 
@@ -15,6 +16,7 @@ from sqlalchemy import (
     String,
     Text,
     create_engine,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -33,6 +35,7 @@ class Producer(Base):
     name = Column(String, nullable=False)
     email = Column(String, default="")
     phone = Column(String, default="")
+    phone_e164 = Column(String, default="", index=True)  # normalized +905321234567
     city = Column(String, default="")
     expertise = Column(Text, default="[]")  # JSON array
     experience = Column(String, default="")
@@ -55,6 +58,7 @@ class Producer(Base):
             "name": self.name,
             "email": self.email,
             "phone": self.phone,
+            "phone_e164": self.phone_e164,
             "city": self.city,
             "expertise": json.loads(self.expertise) if self.expertise else [],
             "experience": self.experience,
@@ -105,6 +109,11 @@ class JournalEntry(Base):
     day = Column(Integer)
     raw_note = Column(Text, nullable=False)
     generated_story = Column(Text, nullable=False)
+    emotions = Column(Text, default="[]")  # JSON array of emotion tags
+    challenge = Column(Text, default="")  # pain/difficulty note for this entry
+    challenge_impact = Column(Text, default="")  # how the challenge affected the artisan
+    photo_path = Column(String, default="")  # local file path to photo
+    source = Column(String, default="web")  # "web" or "whatsapp"
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     def to_dict(self) -> dict:
@@ -115,19 +124,80 @@ class JournalEntry(Base):
             "day": self.day,
             "raw_note": self.raw_note,
             "generated_story": self.generated_story,
+            "emotions": json.loads(self.emotions) if self.emotions else [],
+            "challenge": self.challenge,
+            "challenge_impact": self.challenge_impact,
+            "photo_path": self.photo_path,
+            "source": self.source,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
+
+
+# ── New tables for WhatsApp integration ──
+
+
+class ConversationState(Base):
+    __tablename__ = "conversation_states"
+
+    phone_e164 = Column(String, primary_key=True)
+    producer_id = Column(String, ForeignKey("producers.id"))
+    state = Column(String, default="idle")  # idle | awaiting_product_name | diary_active | awaiting_story_confirmation | awaiting_buyer_email
+    current_product_name = Column(String, default="")
+    current_day = Column(Integer, default=0)
+    pending_entry = Column(Text, default="")  # JSON: pending story awaiting confirmation
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc),
+                        onupdate=lambda: datetime.now(timezone.utc))
+
+
+class Product(Base):
+    __tablename__ = "products"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    producer_id = Column(String, ForeignKey("producers.id"))
+    name = Column(String, nullable=False)
+    status = Column(String, default="in_progress")  # in_progress | completed
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    completed_at = Column(DateTime, nullable=True)
+
+
+class BuyerToken(Base):
+    __tablename__ = "buyer_tokens"
+
+    token = Column(String, primary_key=True, default=lambda: secrets.token_urlsafe(16))
+    product_id = Column(Integer, ForeignKey("products.id"))
+    producer_id = Column(String, ForeignKey("producers.id"))
+    buyer_email = Column(String, nullable=False)
+    buyer_name = Column(String, default="")
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 
 # ── Engine & Session ──
 
 _engine = create_engine("sqlite:///journal.db", echo=False)
-_SessionLocal = sessionmaker(bind=_engine)
+_SessionLocal = sessionmaker(bind=_engine, expire_on_commit=False)
 
 
 def init_db() -> None:
-    """Create all tables if they don't exist."""
+    """Create all tables if they don't exist, then run migrations."""
     Base.metadata.create_all(_engine)
+    _migrate_db()
+
+
+def _migrate_db() -> None:
+    """Add columns that may not exist yet on pre-existing tables. Idempotent."""
+    stmts = [
+        "ALTER TABLE producers ADD COLUMN phone_e164 TEXT DEFAULT ''",
+        "ALTER TABLE journal_entries ADD COLUMN photo_path TEXT DEFAULT ''",
+        "ALTER TABLE journal_entries ADD COLUMN source TEXT DEFAULT 'web'",
+        "ALTER TABLE conversation_states ADD COLUMN pending_entry TEXT DEFAULT ''",
+    ]
+    with _engine.connect() as conn:
+        for stmt in stmts:
+            try:
+                conn.execute(text(stmt))
+                conn.commit()
+            except Exception:
+                conn.rollback()  # column already exists
 
 
 def get_session() -> Session:

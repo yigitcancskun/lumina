@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { ArrowLeft, BookOpen, User, MapPin } from "lucide-react";
 import { DEMO_DATA } from "../components/JournalBook";
 import { fetchProducers } from "../lib/api";
@@ -46,13 +47,13 @@ export default function JournalPage() {
         display: "flex", alignItems: "center", justifyContent: "space-between",
         background: "rgba(240,235,227,0.85)", backdropFilter: "blur(12px)",
       }}>
-        <a href="/" style={{ display: "flex", alignItems: "center", gap: "8px", color: "#1a1a1a88", textDecoration: "none" }}>
+        <Link href="/" style={{ display: "flex", alignItems: "center", gap: "8px", color: "#1a1a1a88", textDecoration: "none" }}>
           <ArrowLeft size={18} />
           <span style={{ fontSize: "14px", fontWeight: 500, ...body }}>Ana Sayfa</span>
-        </a>
-        <a href="/" style={{ position: "absolute", left: "50%", transform: "translateX(-50%)" }}>
-          <img src="/madeforyouyazililogo.png" alt="Made For You" height={36} style={{ objectFit: "contain" }} />
-        </a>
+        </Link>
+        <Link href="/" style={{ position: "absolute", left: "50%", transform: "translateX(-50%)" }}>
+          <img src="/Lumina.png" alt="Lumina" height={36} style={{ objectFit: "contain" }} />
+        </Link>
         <span className="journal-mvp-badge">
           MVP
         </span>
@@ -204,7 +205,7 @@ export default function JournalPage() {
         borderTop: "1px solid #1a1a1a10",
       }}>
         <p style={{ fontSize: "13px", color: "#1a1a1a44", ...body }}>
-          Made For You · Her ürünün bir hikayesi var.
+          Lumina · Her ürünün bir hikayesi var.
         </p>
       </section>
     </div>
