@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { DEMO_CHAT, DEMO_EMAIL, DEMO_PRODUCER_ID } from "../lib/demo";
+import { isDemo } from "../lib/isDemo";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 const DEMO_AUTH_STORAGE_KEY = "lumina_demo_auth_v1";
@@ -526,6 +528,18 @@ export default function ProducerDemo() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    // Demo mode: no name or PIN, open a finished sample conversation.
+    if (isDemo) {
+      setProducerId(DEMO_PRODUCER_ID);
+      setVisitorName("Misafir");
+      setBuyerName("Misafir");
+      setMessages(DEMO_CHAT);
+      setStarted(true);
+      setCompleted(true);
+      setBootstrapping(false);
+      return;
+    }
+
     const raw = localStorage.getItem(DEMO_AUTH_STORAGE_KEY);
     if (!raw) {
       setBootstrapping(false);
@@ -704,6 +718,12 @@ export default function ProducerDemo() {
     if (!buyerName.trim() || emailPreviewLoading || !producerId) return;
     setEmailPreviewLoading(true);
     setEmailPreviewError("");
+    if (isDemo) {
+      setEmailPreviewData(DEMO_EMAIL);
+      setPhase("email");
+      setEmailPreviewLoading(false);
+      return;
+    }
     try {
       const res = await fetch(`${API}/demo/email-preview?producer_id=${encodeURIComponent(producerId)}`);
       if (!res.ok) {
@@ -886,7 +906,7 @@ export default function ProducerDemo() {
       position: "relative",
     }}>
       <button
-        onClick={switchAccount}
+        onClick={isDemo ? () => router.push("/") : switchAccount}
         style={{
           position: "fixed",
           top: isMobileLayout ? "calc(env(safe-area-inset-top) + 10px)" : 16,
@@ -903,7 +923,7 @@ export default function ProducerDemo() {
           fontFamily: "'Segoe UI', sans-serif",
         }}
       >
-        Hesabı Değiştir
+        {isDemo ? "Ana Sayfa" : "Hesabı Değiştir"}
       </button>
 
       {phase === "chat" && isMobileLayout && (
@@ -1007,7 +1027,13 @@ export default function ProducerDemo() {
               flexShrink: 0,
             }}>
               <p style={{ color: "#9db2bf", fontSize: 11.5, lineHeight: 1.45, margin: 0 }}>
-                Hızlı başlangıç: <strong style={{ color: "#e9edef" }}>2</strong> yaz → ürün adını gir → gün notunu paylaş.
+                {isDemo ? (
+                  "Devam etmeyen bir hackathon projesi: bu örnek bir konuşma, mesaj gönderme kapalı."
+                ) : (
+                  <>
+                    Hızlı başlangıç: <strong style={{ color: "#e9edef" }}>2</strong> yaz → ürün adını gir → gün notunu paylaş.
+                  </>
+                )}
               </p>
             </div>
           )}
@@ -1248,14 +1274,14 @@ export default function ProducerDemo() {
             {/* Camera button */}
             <button
               onClick={() => fileInputRef.current?.click()}
-              disabled={!started || loading || !!photoComposer || photoProcessing}
+              disabled={isDemo || !started || loading || !!photoComposer || photoProcessing}
               title="Fotoğraf gönder"
               style={{
                 width: 44, height: 44, borderRadius: "50%",
                 background: "transparent",
                 border: "none", cursor: started && !loading && !photoComposer && !photoProcessing ? "pointer" : "default",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                flexShrink: 0, opacity: started && !loading && !photoComposer && !photoProcessing ? 1 : 0.4,
+                flexShrink: 0, opacity: !isDemo && started && !loading && !photoComposer && !photoProcessing ? 1 : 0.4,
                 transition: "opacity 0.2s",
               }}
             >
@@ -1269,8 +1295,8 @@ export default function ProducerDemo() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && send()}
-              placeholder="Bir mesaj yaz..."
-              disabled={!started || loading}
+              placeholder={isDemo ? "Demoda mesaj gönderilemez" : "Bir mesaj yaz..."}
+              disabled={isDemo || !started || loading}
               style={{
                 flex: 1,
                 background: "#2a3942",
@@ -1323,10 +1349,10 @@ export default function ProducerDemo() {
               ✓ Üretici deneyimi tamamlandı
             </p>
             <p style={{ color: "#8696a0", fontSize: 12, lineHeight: 1.6, margin: "0 0 16px" }}>
-              Alıcı bilgilerini girerek e-posta önizlemesine geçin.
+              {isDemo ? "Hikaye tamamlanınca alıcıya giden e-postaya bakın." : "Alıcı bilgilerini girerek e-posta önizlemesine geçin."}
             </p>
             <button
-              onClick={() => setPhase("form")}
+              onClick={() => (isDemo ? void openEmailPreview() : setPhase("form"))}
               style={{
                 width: "100%",
                 padding: "13px",
@@ -1375,55 +1401,61 @@ export default function ProducerDemo() {
         }}>
           <div style={{ marginBottom: 8 }}>
             <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", color: "#00a884", marginBottom: 8 }}>
-              Nasıl Kullanılır?
+              {isDemo ? "Demo" : "Nasıl Kullanılır?"}
             </p>
             <h2 style={{ fontSize: 22, fontWeight: 600, color: "#e9edef", lineHeight: 1.3, margin: 0 }}>
-              WhatsApp Demo Rehberi
+              {isDemo ? "Örnek Konuşma" : "WhatsApp Demo Rehberi"}
             </h2>
             <p style={{ fontSize: 13, color: "#8696a0", marginTop: 8, lineHeight: 1.6 }}>
-              Bir zanaatkâr gibi Lumina AI ile konuşun. Aşağıdaki adımları takip edin.
+              {isDemo
+                ? "Bu devam etmeyen bir hackathon projesi, o yüzden mesaj gönderme kapalı. Konuşma, bir üreticinin WhatsApp'tan not gönderip hikayesini nasıl oluşturduğunu gösteriyor."
+                : "Bir zanaatkâr gibi Lumina AI ile konuşun. Aşağıdaki adımları takip edin."}
             </p>
           </div>
 
-          {guideSteps.map((g) => (
-            <div key={g.step} style={{
-              padding: "16px 18px",
-              background: "rgba(255,255,255,0.04)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              borderRadius: 14,
-            }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                <span style={{
-                  width: 26, height: 26, borderRadius: "50%",
-                  background: "rgba(0,168,132,0.15)", color: "#00a884",
-                  fontSize: 13, fontWeight: 700,
-                  display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                }}>{g.step}</span>
-                <p style={{ fontSize: 14, fontWeight: 600, color: "#e9edef", margin: 0 }}>{g.title}</p>
-              </div>
-              <p style={{ fontSize: 13, color: "#8696a0", lineHeight: 1.65, margin: 0, paddingLeft: 36 }}>
-                {g.desc}
-              </p>
-            </div>
-          ))}
-
-          <div style={{
-            marginTop: 8, padding: "14px 18px",
-            background: "rgba(180,140,80,0.08)", border: "1px solid rgba(180,140,80,0.2)", borderRadius: 14,
-          }}>
-            <p style={{ fontSize: 12, fontWeight: 600, color: "#b48c50", marginBottom: 6 }}>Örnek mesajlar</p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {[
-                "\"2\" → Yeni ürün başlat",
-                "\"Gümüş Yüzük\" → Ürün adı",
-                "\"Bugün kalıbı hazırladım, biraz eğri ama güzel\" → Günlük notu",
-                "\"Evet\" → Hikayeyi onayla",
-                "\"Ürünüm tamamlandı\" → Akışı bitir",
-              ].map((ex, i) => (
-                <p key={i} style={{ fontSize: 12, color: "#8696a0", margin: 0, lineHeight: 1.5 }}>{ex}</p>
+          {!isDemo && (
+            <>
+              {guideSteps.map((g) => (
+                <div key={g.step} style={{
+                  padding: "16px 18px",
+                  background: "rgba(255,255,255,0.04)",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                  borderRadius: 14,
+                }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                    <span style={{
+                      width: 26, height: 26, borderRadius: "50%",
+                      background: "rgba(0,168,132,0.15)", color: "#00a884",
+                      fontSize: 13, fontWeight: 700,
+                      display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+                    }}>{g.step}</span>
+                    <p style={{ fontSize: 14, fontWeight: 600, color: "#e9edef", margin: 0 }}>{g.title}</p>
+                  </div>
+                  <p style={{ fontSize: 13, color: "#8696a0", lineHeight: 1.65, margin: 0, paddingLeft: 36 }}>
+                    {g.desc}
+                  </p>
+                </div>
               ))}
-            </div>
-          </div>
+
+              <div style={{
+                marginTop: 8, padding: "14px 18px",
+                background: "rgba(180,140,80,0.08)", border: "1px solid rgba(180,140,80,0.2)", borderRadius: 14,
+              }}>
+                <p style={{ fontSize: 12, fontWeight: 600, color: "#b48c50", marginBottom: 6 }}>Örnek mesajlar</p>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {[
+                    "\"2\" → Yeni ürün başlat",
+                    "\"Gümüş Yüzük\" → Ürün adı",
+                    "\"Bugün kalıbı hazırladım, biraz eğri ama güzel\" → Günlük notu",
+                    "\"Evet\" → Hikayeyi onayla",
+                    "\"Ürünüm tamamlandı\" → Akışı bitir",
+                  ].map((ex, i) => (
+                    <p key={i} style={{ fontSize: 12, color: "#8696a0", margin: 0, lineHeight: 1.5 }}>{ex}</p>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
         </div>
       )}
 
