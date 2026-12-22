@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { isDemo } from "./lib/isDemo";
 
 const poppins: React.CSSProperties = {
   fontFamily: "var(--font-poppins), 'Poppins', sans-serif",
@@ -355,9 +356,11 @@ export default function LandingPage() {
               <div style={{ marginBottom: 8 }}>
                 <img src="/Lumina.png" alt="Lumina" style={{ height: 52, width: 52, borderRadius: 14, objectFit: "contain" }} />
               </div>
-              <h2 style={{ fontSize: 26, fontWeight: 600, color: "#fff", marginBottom: 10 }}>Deneyimi Seç</h2>
-              <p style={{ fontSize: 15, color: "rgba(255,255,255,0.4)", marginBottom: 40, lineHeight: 1.6 }}>
-                Lumina&apos;yı hangi taraftan keşfetmek istersin?
+              <h2 style={{ fontSize: 26, fontWeight: 600, color: "#fff", marginBottom: 10 }}>{isDemo ? "Bu proje devam etmiyor" : "Deneyimi Seç"}</h2>
+              <p style={{ fontSize: 15, color: isDemo ? "rgba(255,255,255,0.78)" : "rgba(255,255,255,0.4)", marginBottom: 40, lineHeight: 1.6 }}>
+                {isDemo
+                  ? "Lumina bir hackathon projesiydi ve geliştirilmeye devam etmiyor. Servisleri kapalı, kayıt ya da giriş yok; yalnızca örnek verilerle gezebilirsin. Nereden başlamak istersin?"
+                  : "Lumina'yı hangi taraftan keşfetmek istersin?"}
               </p>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -390,7 +393,7 @@ export default function LandingPage() {
                   </p>
                   <p style={{ color: "#fff", fontSize: 16, fontWeight: 500, marginBottom: 4 }}>WhatsApp ile günlük tut</p>
                   <p style={{ color: "rgba(255,255,255,0.38)", fontSize: 13, lineHeight: 1.5 }}>
-                    Bir zanaatkâr gibi Lumina AI&apos;ya mesaj at, hikayelerini oluştur.
+                    {isDemo ? "Örnek bir WhatsApp konuşmasını ve alıcıya giden e-postayı incele." : "Bir zanaatkâr gibi Lumina AI'ya mesaj at, hikayelerini oluştur."}
                   </p>
                 </button>
 
