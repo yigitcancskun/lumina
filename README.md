@@ -1,0 +1,47 @@
+# Lumina
+
+**A hackathon project that is no longer developed.** Its backend is not running.
+
+[Live demo](https://lumina-umber-xi.vercel.app) (sample data, Turkish interface)
+
+Lumina helps women artisans in Turkey tell the story behind what they make. An artisan sends short daily notes and
+photos over WhatsApp, a retrieval-augmented pipeline turns them into story entries with emotion tags, and the buyer
+reads them as a page-turning production journal.
+
+Built with Next.js (frontend), FastAPI, SQLite, ChromaDB, LangChain and the OpenAI API (backend), Twilio (WhatsApp)
+and Resend (email).
+
+## Demo mode
+
+By default the frontend runs on sample data. It makes no backend or AI calls, asks for no name, PIN or sign-up, and
+shows a finished sample conversation and journal.
+
+```bash
+cd frontend
+npm install
+npm run build && npm start   # http://localhost:1881
+```
+
+## Running the original app
+
+The original setup has not been run since the project ended. It needs your own OpenAI key, and Twilio and Resend
+accounts for WhatsApp and email.
+
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn main:app --port 8000
+```
+
+Backend environment variables (in `backend/.env`): `OPENAI_API_KEY`, `FRONTEND_URL`, `DEMO_PIN_SALT`, `SEED_SECRET`,
+`RESEND_API_KEY`, `RESEND_FROM`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`,
+`TWILIO_CONTENT_SID`.
+
+For the frontend, put these in `frontend/.env.local` before building:
+
+```
+NEXT_PUBLIC_USE_BACKEND=true
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+```
+
+[ABOUTPROJECT.md](ABOUTPROJECT.md) describes the files in detail (in Turkish).
