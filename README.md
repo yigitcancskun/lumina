@@ -22,8 +22,9 @@ and Resend (email).
 
 <p align="center"><img src="assets/readme/ana.gif" width="840" alt="A cutaway of a small jewellery workshop in morning light. An artisan sends a photo and a short note, &quot;Today I gave the wire its first curve.&quot; The note goes through a writing desk and becomes a paragraph while the photo flies past the desk. Both settle on two facing pages of a journal: Day 1, &quot;Today everything began with a curve.&quot;"></p>
 
-Here is that path for one day of work: a photo and a short note go in, and two facing pages of a journal come out. The
-example comes from the sample data in this repository, translated from Turkish; it is not the output of a live model run.
+Here is that path for one day of work: a photo and a short note go in and, once the artisan says yes, two facing pages of
+a journal come out. The example comes from the sample data in this repository, translated from Turkish and shortened; it
+is not the output of a live model run.
 
 ## 1. The note
 
