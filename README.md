@@ -1,5 +1,14 @@
 # Lumina
 
+<p align="left">
+  <a href="https://github.com/yigitcancskun/lumina"><img src="https://img.shields.io/badge/GitHub-yigitcancskun%2Flumina-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
+  <img src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white" alt="LangChain" />
+  <a href="https://lumina-umber-xi.vercel.app"><img src="https://img.shields.io/badge/Live%20demo-000000?style=flat-square&logo=vercel&logoColor=white" alt="Live demo" /></a>
+</p>
+
 **A hackathon project that is no longer developed.** Its backend is not running.
 
 [Live demo](https://lumina-umber-xi.vercel.app) (sample data, Turkish interface)
