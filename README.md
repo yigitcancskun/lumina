@@ -20,6 +20,41 @@ reads them as a page-turning production journal.
 Built with Next.js (frontend), FastAPI, SQLite, ChromaDB, LangChain and the OpenAI API (backend), Twilio (WhatsApp)
 and Resend (email).
 
+<!-- sahne: ana -->
+
+Here is that path for one day of work: a photo and a short note go in, and two facing pages of a journal come out. The
+example comes from the sample data in this repository, translated from Turkish; it is not the output of a live model run.
+
+## 1. The note
+
+<!-- sahne: gonder -->
+
+The artisan has already named the product, a necklace called "Mor Menekşe Enerjisi" in the sample, and now sends a
+photo of the first curve of wire with a few words about it. The bot takes text and photos from registered numbers; it
+does not take voice messages.
+
+## 2. The writing
+
+<!-- sahne: yaz -->
+
+The backend looks up a few of the same artisan's earlier writings, asks the model for a diary paragraph of three or
+four sentences, and then asks for two or three emotion tags. Only words go to the model; the photo is kept beside them
+and is not analysed.
+
+## 3. The yes or no
+
+<!-- sahne: onay -->
+
+Nothing enters the journal until the artisan agrees. "No" brings a new draft from the same note; "yes" saves the day and
+adds it to the writings that later drafts can draw on.
+
+## 4. The journal
+
+<!-- sahne: gunluk -->
+
+Each saved day becomes two pages, the photo with the original note and then the story with its tags. The journal is a
+web page; the code that would e-mail a buyer a private link to it was written but is never called.
+
 ## Demo mode
 
 By default the frontend runs on sample data. It makes no backend or AI calls, asks for no name, PIN or sign-up, and
