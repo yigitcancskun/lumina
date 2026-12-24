@@ -20,14 +20,14 @@ reads them as a page-turning production journal.
 Built with Next.js (frontend), FastAPI, SQLite, ChromaDB, LangChain and the OpenAI API (backend), Twilio (WhatsApp)
 and Resend (email).
 
-<!-- sahne: ana -->
+<p align="center"><img src="assets/readme/ana.gif" width="840" alt="A cutaway of a small jewellery workshop in morning light. An artisan sends a photo and a short note, &quot;Today I gave the wire its first curve.&quot; The note goes through a writing desk and becomes a paragraph while the photo flies past the desk. Both settle on two facing pages of a journal: Day 1, &quot;Today everything began with a curve.&quot;"></p>
 
 Here is that path for one day of work: a photo and a short note go in, and two facing pages of a journal come out. The
 example comes from the sample data in this repository, translated from Turkish; it is not the output of a live model run.
 
 ## 1. The note
 
-<!-- sahne: gonder -->
+<p align="center"><img src="assets/readme/gonder.gif" width="840" alt="In a chat that already holds the product name &quot;Mor Menekşe Enerjisi&quot;, the artisan bends a piece of wire, photographs its first curve and sends the photo with a note: &quot;Today I gave the wire its first curve. I was thinking of the leaf veins of the violet.&quot;"></p>
 
 The artisan has already named the product, a necklace called "Mor Menekşe Enerjisi" in the sample, and now sends a
 photo of the first curve of wire with a few words about it. The bot takes text and photos from registered numbers; it
@@ -35,7 +35,7 @@ does not take voice messages.
 
 ## 2. The writing
 
-<!-- sahne: yaz -->
+<p align="center"><img src="assets/readme/yaz.gif" width="840" alt="A note arrives at a writing desk. Three cards come out of a drawer labelled &quot;past writing&quot; and the typewriter writes: &quot;Today everything began with a curve. The raw wire in my hand did not yet know what it would become, but I did.&quot; Three tags follow: excitement, hope, curiosity. The photo stays pegged to a string, away from the desk."></p>
 
 The backend looks up a few of the same artisan's earlier writings, asks the model for a diary paragraph of three or
 four sentences, and then asks for two or three emotion tags. Only words go to the model; the photo is kept beside them
@@ -43,14 +43,14 @@ and is not analysed.
 
 ## 3. The yes or no
 
-<!-- sahne: onay -->
+<p align="center"><img src="assets/readme/onay.gif" width="840" alt="The chat shows a draft and asks &quot;Save this to your journal?&quot; The artisan answers &quot;No&quot;, the draft is crumpled and another one arrives. The answer is now &quot;Yes&quot;: the entry goes into the journal as Day 1 and a small copy goes into the &quot;past writing&quot; drawer."></p>
 
 Nothing enters the journal until the artisan agrees. "No" brings a new draft from the same note; "yes" saves the day and
 adds it to the writings that later drafts can draw on.
 
 ## 4. The journal
 
-<!-- sahne: gunluk -->
+<p align="center"><img src="assets/readme/gunluk.gif" width="840" alt="A journal with the title &quot;The artisan's journal&quot; opens. Day 1 shows the photo and the original note on the left, the story and its tags on the right. The page turns to Day 3, where the photo shows the necklace with its stones set."></p>
 
 Each saved day becomes two pages, the photo with the original note and then the story with its tags. The journal is a
 web page; the code that would e-mail a buyer a private link to it was written but is never called.
