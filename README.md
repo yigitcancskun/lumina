@@ -22,9 +22,9 @@ and Resend (email).
 
 <p align="center"><img src="assets/readme/ana.gif" width="840" alt="A cutaway of a small jewellery workshop in morning light. An artisan sends a photo and a short note, &quot;Today I gave the wire its first curve.&quot; The note goes through a writing desk and becomes a paragraph while the photo waits above an empty journal. Then both settle together on its two facing pages: Day 1, &quot;Today everything began with a curve.&quot;"></p>
 
-Here is that path for one day of work: a photo and a short note go in and, once the artisan says yes, two facing pages of
-a journal come out. The example comes from the sample data in this repository, translated from Turkish and shortened; it
-is not the output of a live model run.
+Here is that path in the original app, for one day of work: a photo and a short note go in and, once the artisan says
+yes, two facing pages of a journal come out. The example comes from the sample data in this repository, translated from
+Turkish and shortened; it is not the output of a live model run.
 
 ## 1. The note
 
@@ -38,23 +38,23 @@ does not take voice messages.
 
 <p align="center"><img src="assets/readme/yaz.gif" width="840" alt="A note arrives at a writing desk. Three cards come out of a drawer labelled &quot;past writing&quot; and the typewriter writes: &quot;Today everything began with a curve. The raw wire in my hand did not yet know what it would become, but I did.&quot; Three tags follow: excitement, hope, curiosity. The photo stays pegged to a string, away from the desk."></p>
 
-The backend looks up a few of the same artisan's earlier writings, asks the model for a diary paragraph of three or
-four sentences, and then asks for two or three emotion tags. Only words go to the model; the photo is kept beside them
-and is not analysed.
+The backend looks up at most three texts stored for the same artisan: earlier entries, the profile or the sign-up
+answers. It asks the model for a diary paragraph of three or four sentences, and then for two or three emotion tags.
+Only words go to the model; the photo is kept beside them and is not analysed.
 
 ## 3. The yes or no
 
 <p align="center"><img src="assets/readme/onay.gif" width="840" alt="The chat shows a draft and asks &quot;Save this to your journal?&quot; The artisan answers &quot;No&quot;, the draft is crumpled and another one arrives. The answer is now &quot;Yes&quot;: the entry goes into the journal as Day 1 and a small copy goes into the &quot;past writing&quot; drawer."></p>
 
-Nothing enters the journal until the artisan agrees. "No" brings a new draft from the same note; "yes" saves the day and
-adds it to the writings that later drafts can draw on.
+In the chat, nothing enters the journal until the artisan agrees. "No" brings a new draft from the same note; "yes"
+saves the day and adds it to the texts that later drafts can draw on.
 
 ## 4. The journal
 
 <p align="center"><img src="assets/readme/gunluk.gif" width="840" alt="A journal with the title &quot;The artisan's journal&quot; opens. Day 1 shows the photo and the original note on the left, the story and its tags on the right. The page turns to Day 3, where the photo shows the necklace with its stones set."></p>
 
 Each saved day becomes two pages, the photo with the original note and then the story with its tags. The journal is a
-web page; the code that would e-mail a buyer a private link to it was written but is never called.
+web page; the code that would email a buyer a private link to it was written but is never called.
 
 ## Demo mode
 
